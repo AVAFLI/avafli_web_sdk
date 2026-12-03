@@ -139,14 +139,26 @@ export function formatInt(value: number): string {
 /**
  * "A"/"AN" article for the prize description, keyed off the LEADING token:
  * "$500 Amazon..." reads "a five-hundred...", so any non-letter start takes
- * "a"; only a leading vowel takes "an". (Mirrors iOS.)
+ * "a"; only a leading vowel takes "an". No article at all ("") when the
+ * description is a COUNT ("5,000 Gems", "100 Spins" → "Win 5,000 Gems") or
+ * already carries one ("A Trip to Italy"). (Mirrors iOS.)
  */
 export function prizeArticle(description: string, uppercase: boolean): string {
-  const first = description.trim().charAt(0);
+  const trimmed = description.trim();
+  const firstWord = trimmed.split(/\s+/)[0] ?? '';
+  if (/^(a|an|the)$/i.test(firstWord)) return '';
+  if (/^\d[\d,.]*\+?$/.test(firstWord)) return '';
+  const first = trimmed.charAt(0);
   const isLetter = /[a-zA-Z]/.test(first);
   const an = isLetter && 'AEIOU'.includes(first.toUpperCase());
   const article = an ? 'an' : 'a';
   return uppercase ? article.toUpperCase() : article;
+}
+
+/** "Win a PlayStation 5" / "Win an iPhone" / "Win 5,000 Gems". */
+export function winPrizeText(description: string): string {
+  const article = prizeArticle(description, false);
+  return article ? `Win ${article} ${description}` : `Win ${description}`;
 }
 
 /** Cash prizes render the right-aligned "WIN $1,000 / CASH PRIZE" lockup. */
@@ -173,7 +185,7 @@ export function showsValueLine(description: string, value: number): boolean {
 export function stripHeadline(description: string, value: number): string {
   return isCashPrize(description)
     ? `$${formatInt(value)}.00 CASH PRIZE`
-    : `Win ${prizeArticle(description, false)} ${description}`;
+    : winPrizeText(description);
 }
 
 /** "August 20, 2026" from "2026-08-20" — falls back to the raw string. */

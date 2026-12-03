@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.3.2
+
+### Fixed
+
+- **Prize headline grammar for quantity prizes.** "Win a …" keyed only off the first character, so any prize starting with a digit got "a": "5,000 GEMS" rendered as "Win a 5,000 GEMS". A prize whose first word is a plain count ("5,000 Gems", "100+ Spins") now reads "Win 5,000 Gems", and one that already starts with an article ("A Trip to Italy") gets no second one. "Win a $500 Amazon Gift Card", "Win a 4K TV", "Win a 2-Night Stay" and "Win an Apple Watch" are unchanged. Same rule in the iOS, Android and Flutter SDKs. (`test/prize-article.test.ts`)
+
 ## 3.3.1
 
 ### Fixed

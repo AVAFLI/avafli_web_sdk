@@ -53,7 +53,7 @@ import {
   awardedAtDisplay,
   formatInt,
   isCashPrize,
-  prizeArticle,
+  winPrizeText,
   showsValueLine,
   stripHeadline,
 } from './v2-theme';
@@ -646,7 +646,7 @@ function renderPrizeStrip(giveaway: Giveaway | null): HTMLElement {
     strip.appendChild(el('div', 'wv2-prize-strip-cash', `$${formatInt(value)}.00 CASH PRIZE`));
   } else {
     strip.appendChild(
-      el('div', 'wv2-prize-strip-title', `Win ${prizeArticle(description, false)} ${description}`)
+      el('div', 'wv2-prize-strip-title', winPrizeText(description))
     );
     if (showsValueLine(description, value)) {
       strip.appendChild(el('div', 'wv2-prize-strip-value', `$${formatInt(value)}.00 Value!`));
@@ -1036,7 +1036,7 @@ function renderPrizeCard(c: V2ExperienceController, preReveal = false): HTMLElem
     // Centered "Win a {Prize}" + accent "$X.00 VALUE!".
     const lockup = el('div', 'wv2-ph-prize');
     lockup.appendChild(
-      (() => { const t = el('div', 'wv2-ph-prize-title', `Win ${prizeArticle(description, false)} ${description}`); fitTextToLines(t, 2, 0.55); return t; })()
+      (() => { const t = el('div', 'wv2-ph-prize-title', winPrizeText(description)); fitTextToLines(t, 2, 0.55); return t; })()
     );
     if (showsValueLine(description, value)) {
       lockup.appendChild(el('div', 'wv2-ph-prize-value', `$${formatInt(value)}.00 VALUE!`));
