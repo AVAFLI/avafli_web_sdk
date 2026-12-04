@@ -995,7 +995,11 @@ function renderPrizeCard(c: V2ExperienceController, preReveal = false): HTMLElem
   const displayStreakDay = preReveal ? Math.max(c.streakDay - 1, 1) : c.streakDay;
   const displayTotal = preReveal ? (c.preClaimTotalEntries ?? c.totalEntries) : c.totalEntries;
 
-  const card = el('div', 'wv2-prize-card');
+  // Publisher art is shown WHOLE: the stats strip sits above it and the
+  // headline in a band below it, nothing overlaid (a 3:1 banner fits exactly).
+  // The bundled default art keeps the full-bleed overlay design.
+  const hasArt = !!giveaway?.prizeImageUrl;
+  const card = el('div', hasArt ? 'wv2-prize-card wv2-prize-card-art' : 'wv2-prize-card');
 
   // Full-bleed hero art.
   card.appendChild(renderPrizeHero(giveaway?.prizeImageUrl));

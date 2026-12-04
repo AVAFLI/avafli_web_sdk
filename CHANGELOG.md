@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.3.3
+
+### Fixed
+
+- **A publisher's prize image is shown whole.** The prize card drew the stats strip over the top of the art and the prize headline (on a dark scrim) over its bottom ~40%, so a banner with its own title lost most of it. With a `prizeImageUrl` the card now stacks: stats strip, the image at 3:1 with nothing over it (a 3:1 banner fits exactly; other shapes are cropped to the centre), then the headline and value line in a black band below. The bundled default art keeps the full-bleed overlay design.
+
 ## 3.3.2
 
 ### Fixed

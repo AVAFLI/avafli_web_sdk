@@ -6,7 +6,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0%2B-blue.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/AVAFLI/avafli_web_sdk/blob/main/LICENSE)
 
-Current release: **avafli-sdk 3.3.2** (npm) — the same build is served from the CDN at `https://sdk.avafli.com/avafli-sdk.umd.js`.
+Current release: **avafli-sdk 3.3.3** (npm) — the same build is served from the CDN at `https://sdk.avafli.com/avafli-sdk.umd.js`.
 
 The SDK registers the browser with Avafli, captures an email through its own opt-in screen, and opens a self-contained drawer once a day in which the visitor's daily entries are claimed automatically. Branding, copy, prize, streak ladder and behaviour flags all come from your publisher dashboard; the page integrates once.
 
@@ -44,14 +44,14 @@ The SDK registers the browser with Avafli, captures an email through its own opt
 <script src="https://sdk.avafli.com/avafli-sdk.umd.js"></script>
 ```
 
-- Served from Avafli's CDN with `Cache-Control: public, max-age=300` — browsers pick up a new release within five minutes. The URL has no version segment; the file is always the current release (3.3.2 today).
+- Served from Avafli's CDN with `Cache-Control: public, max-age=300` — browsers pick up a new release within five minutes. The URL has no version segment; the file is always the current release (3.3.3 today).
 - One file, 221 KB minified (62 KB gzipped). It exposes a global `Avafli`.
 - Because the URL always serves the latest release, a Subresource Integrity hash would break on every update — do not add `integrity=` to this tag. To pin a version (and use SRI), self-host the file: see [Self-hosting](#10-self-hosting-the-bundle-and-its-assets).
 
 ### npm / yarn / pnpm (Vite, webpack, Next.js, …)
 
 ```bash
-npm install avafli-sdk@^3.3.2
+npm install avafli-sdk@^3.3.3
 ```
 
 ```typescript

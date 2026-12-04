@@ -328,6 +328,13 @@ button.wv2-dash-notice { cursor: pointer; }
    class, so it paints with the rest of the card. */
 .wv2-prize-hero.wv2-img-fade { opacity: 0; transition: opacity 200ms ease-out; }
 .wv2-prize-hero.wv2-img-fade.wv2-img-ready { opacity: 1; }
+/* Publisher prize art: shown whole at 3:1 (the recommended upload shape —
+   other shapes are cropped to the centre), stats strip above, headline in a
+   solid band below. Nothing is drawn over the art. */
+.wv2-prize-card.wv2-prize-card-art { height: auto; display: flex; flex-direction: column; background: #000; }
+.wv2-prize-card-art .wv2-stats-strip { position: relative; order: 0; flex: none; }
+.wv2-prize-card-art .wv2-prize-hero { position: relative; inset: auto; order: 1; height: auto; aspect-ratio: 3 / 1; display: block; }
+.wv2-prize-card-art .wv2-prize-headline { position: relative; order: 2; padding: 8px 14px 10px; background: #000; }
 .wv2-stats-strip { position: absolute; top: 0; left: 0; right: 0; display: flex; height: 46px; background: #000; }
 .wv2-stat { flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; }
 .wv2-stat .wv2-ic-flame { width: 18px; height: 22px; color: var(--wv2-accent); flex: none; }
@@ -1136,6 +1143,7 @@ button.wv2-dash-notice { cursor: pointer; }
      proportional widening as 2.9, margins matched to the 31px header). */
   .wv2-dash-body { gap: 18px; }
   .wv2-prize-card { margin: 0 31px; height: 236px; }
+  .wv2-prize-card.wv2-prize-card-art { height: auto; }
   .wv2-ph-cash-win { font-size: 50px; }
   .wv2-ph-prize-title { font-size: 32px; }
   .wv2-rail { padding: 0 34px 12px; gap: 14px; }
