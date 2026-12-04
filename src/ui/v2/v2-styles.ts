@@ -529,6 +529,25 @@ button.wv2-dash-notice { cursor: pointer; }
 .wv2-dash-body { padding-bottom: 6px; }
 .wv2-dash-footer .wv2-pill-wrap { padding: 0 30px; }
 
+/* 3.3.5 — the DASHBOARD drawer is content-sized on phones: exactly as tall as
+   header + prize card + rail + come-back strip + pinned footer, capped at the
+   viewport. A tall phone gets a shorter drawer with no void above GOT IT; a
+   short one gets the cap, the body scrolls and GOT IT stays pinned. Other
+   screens (capture, claim flow) keep the fixed drawer height they are
+   designed around. :has() — Safari 15.4+/Chrome 105+; older browsers fall
+   back to the fixed height above. */
+@media (max-width: 767px) {
+  .wv2-sheet:has(.wv2-dash-footer) {
+    height: auto;
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    display: flex; flex-direction: column;
+  }
+  .wv2-sheet:has(.wv2-dash-footer) > .wv2-screen { height: auto; flex: 1 1 auto; min-height: 0; }
+  /* The dashboard has no text field, so a stale keyboard inset must never pad it. */
+  .wv2-sheet:has(.wv2-dash-footer) .wv2-scroll { padding-bottom: 0; }
+}
+
 /* 3.3.4 — compact dashboard on short phone viewports (iPhone with Safari's
    chrome: ~675px visible). The Day-2 dashboard with a publisher-art prize card
    is ~790px at the regular metrics, so GOT IT (now pinned) and the come-back
@@ -537,6 +556,7 @@ button.wv2-dash-notice { cursor: pointer; }
    on a 675px viewport. Taller viewports keep the regular metrics. */
 @media (max-width: 767px) and (max-height: 860px) {
   .wv2-sheet { height: calc(100vh - 12px); height: calc(100dvh - 12px); }
+  .wv2-sheet:has(.wv2-dash-footer) { height: auto; max-height: calc(100vh - 12px); max-height: calc(100dvh - 12px); }
   .wv2-grabber { margin-top: 10px; }
   .wv2-dash-stack { gap: 8px; padding-top: 8px; }
   .wv2-header-logo { height: 44px; }

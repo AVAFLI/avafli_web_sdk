@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.3.5
+
+### Fixed
+
+- **The phone drawer is content-sized on the dashboard.** 3.3.4 made the drawer a fixed `100dvh − 24px`, which fits a short viewport but leaves a void above GOT IT on a tall one (iPhone with Safari's toolbar collapsed). The dashboard drawer is now exactly as tall as header + prize card + rail + come-back strip + pinned footer, capped at the viewport: a tall phone gets a shorter drawer with no gap, a short one gets the cap, the body scrolls and GOT IT stays pinned. Uses `:has()` (Safari 15.4+, Chrome 105+); older browsers keep the fixed height. The capture and claim screens keep the fixed drawer they are designed around. The dashboard's scroll region also ignores a stale keyboard inset (it has no text field).
+
 ## 3.3.4
 
 ### Fixed
