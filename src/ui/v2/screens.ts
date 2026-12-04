@@ -944,10 +944,13 @@ export function renderDashboard(
   pillWrap.appendChild(pill);
   footer.appendChild(pillWrap);
   footer.appendChild(renderLegalLinks(c));
-  body.appendChild(footer);
-
   scroll.appendChild(body);
   screen.appendChild(scroll);
+  // 3.3.4: the footer (GOT IT + legal links) is pinned under the scroll region,
+  // not inside it — on a phone with Safari's chrome the Day-2 dashboard with a
+  // publisher-art prize card is taller than the drawer, and the CTA used to
+  // scroll below the fold. The card/rail/come-back body scrolls under it.
+  screen.appendChild(footer);
   return screen;
 }
 

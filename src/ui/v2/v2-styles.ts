@@ -49,8 +49,11 @@ img { display: block; }
 .wv2-sheet {
   position: absolute;
   left: 0; right: 0; bottom: 0;
-  height: 90vh;
-  height: 90dvh;
+  /* 3.3.4: taller drawer (was 90dvh) — the publisher-art prize card made the
+     dashboard too tall for 90% of a phone with Safari's chrome; 24px of page
+     stays visible above the rounded top. dvh tracks Safari's toolbar. */
+  height: calc(100vh - 24px);
+  height: calc(100dvh - 24px);
   background: ${c.gunmetal};
   border-radius: 30px 30px 0 0;
   overflow: hidden;
@@ -81,7 +84,11 @@ img { display: block; }
 /* ═══ Shared screen scaffolding ═══ */
 
 .wv2-screen { position: relative; height: 100%; display: flex; flex-direction: column; background: ${c.gunmetal}; }
-.wv2-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; -ms-overflow-style: none; overscroll-behavior: contain; }
+/* min-height: 0 (3.3.4): a flex child's min-height defaults to its content, so
+   without it the scroll region could never shrink — a dashboard taller than the
+   drawer pushed the pinned footer (GOT IT) out of the sheet and overflow:hidden
+   clipped it under Safari's toolbar. Now the body scrolls and the footer stays. */
+.wv2-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; -ms-overflow-style: none; overscroll-behavior: contain; }
 .wv2-scroll::-webkit-scrollbar { display: none; }
 
 /* Software-keyboard inset (keyboard.ts publishes --wv2-kb on the overlay):
@@ -518,8 +525,41 @@ button.wv2-dash-notice { cursor: pointer; }
 .wv2-cb-roll { font-size: 13px; font-weight: 700; color: #fff; }
 .wv2-comeback .wv2-confetti { position: absolute; inset: 0; }
 
-.wv2-dash-footer { display: flex; flex-direction: column; gap: 6px; padding-bottom: 24px; }
+.wv2-dash-footer { flex: none; display: flex; flex-direction: column; gap: 6px; padding-top: 10px; padding-bottom: 16px; background: ${c.gunmetal}; }
+.wv2-dash-body { padding-bottom: 6px; }
 .wv2-dash-footer .wv2-pill-wrap { padding: 0 30px; }
+
+/* 3.3.4 — compact dashboard on short phone viewports (iPhone with Safari's
+   chrome: ~675px visible). The Day-2 dashboard with a publisher-art prize card
+   is ~790px at the regular metrics, so GOT IT (now pinned) and the come-back
+   strip sat below the fold. Everything tightens a little — header, gaps, card
+   band, tiles, strip, footer — so the whole dashboard fits without scrolling
+   on a 675px viewport. Taller viewports keep the regular metrics. */
+@media (max-width: 767px) and (max-height: 860px) {
+  .wv2-sheet { height: calc(100vh - 12px); height: calc(100dvh - 12px); }
+  .wv2-grabber { margin-top: 10px; }
+  .wv2-dash-stack { gap: 8px; padding-top: 8px; }
+  .wv2-header-logo { height: 44px; }
+  .wv2-header-logo img { max-height: 44px; }
+  .wv2-header-logo-fallback { font-size: 24px; }
+  .wv2-dash-stack + .wv2-scroll { margin-top: 8px !important; }
+  .wv2-dash-body { gap: 10px; padding-bottom: 0; }
+  .wv2-stats-strip { height: 40px; }
+  .wv2-prize-card-art .wv2-prize-hero { aspect-ratio: auto; height: 100px; object-fit: cover; }
+  .wv2-prize-card-art .wv2-prize-headline { padding: 5px 14px 7px; }
+  .wv2-ph-prize-title { font-size: 24px; }
+  .wv2-ph-prize-value { font-size: 14px; }
+  .wv2-pointer { padding-bottom: 5px; }
+  .wv2-tile { height: 112px; padding: 6px 3px; }
+  .wv2-tile-num { font-size: 26px; }
+  .wv2-rail { padding-bottom: 4px; }
+  .wv2-comeback { height: 56px; }
+  .wv2-comeback-line { font-size: 11px; }
+  .wv2-comeback-entries { font-size: 15px; }
+  .wv2-dash-footer { gap: 4px; padding-top: 6px; padding-bottom: 8px; }
+  .wv2-dash-footer .wv2-pill { height: 52px; }
+  .wv2-dash-footer .wv2-legal-row a { font-size: 11px; }
+}
 
 /* ═══ Winner banner + dialog ═══ */
 

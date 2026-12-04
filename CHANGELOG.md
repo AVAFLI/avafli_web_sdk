@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.3.4
+
+### Fixed
+
+- **The Day-2 dashboard fits a phone again.** On an iPhone with Safari's toolbars showing (~675px visible) the dashboard with a publisher-art prize card was taller than the drawer, so GOT IT scrolled below the fold and sat under the toolbar. Three changes: the drawer is taller on phones (`100dvh − 24px`, was `90dvh`); the footer (GOT IT + legal links) is pinned under the scroll region instead of inside it, so the CTA is always visible; and on viewports up to 860px tall the dashboard uses compact metrics (smaller header, gaps, card band, tiles, come-back strip and footer) so the whole thing — card, rail, come-back strip, GOT IT — fits without scrolling. Taller viewports keep the regular metrics. `.wv2-scroll` also gets `min-height: 0` so a flex scroll region can always shrink.
+
 ## 3.3.3
 
 ### Fixed
