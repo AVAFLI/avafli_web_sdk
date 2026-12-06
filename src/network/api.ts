@@ -22,6 +22,9 @@ import { getPerimeterToken } from '../perimeter';
 /**
  * Avafli API client with typed endpoints
  */
+/** Longest registration waits for a reCAPTCHA token before going without one. */
+const PERIMETER_BUDGET_MS = 2000;
+
 export class AvafliAPI {
   constructor(private client: NetworkClient) {}
 
@@ -33,7 +36,14 @@ export class AvafliAPI {
     // publisher CSP that blocks Google, an offline first load, a slow network —
     // and registration proceeds regardless. The backend grades its absence; the
     // SDK never withholds the experience over it.
-    const perimeterToken = await getPerimeterToken('register');
+    // Budgeted (3.3.6): the token wait is capped at PERIMETER_BUDGET_MS so a
+    // slow or blocked Google script never holds the drawer's first paint for
+    // the loader's full 4 s + 4 s. Past the budget we register without a token
+    // — the backend grades absence, it does not refuse it.
+    const perimeterToken = await Promise.race([
+      getPerimeterToken('register'),
+      new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), PERIMETER_BUDGET_MS)),
+    ]);
     return this.client.post<RegisterDeviceResponse>(
       '/registerDevice',
       perimeterToken ? { ...data, perimeterToken } : data,

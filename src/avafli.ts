@@ -1757,6 +1757,11 @@ export class Avafli {
     }
 
     try {
+      // The publisher's player id rides on registration (3.3.6) — but never the
+      // SDK's own minted guest id, which identifies an install, not a person.
+      const publisherUserId = this.config.user?.id && !this.config.user.id.startsWith('avafli_guest_')
+        ? this.config.user.id
+        : undefined;
       const request: RegisterDeviceRequest = {
         apiKey: this.config.apiKey,
         deviceFingerprint: this.deviceFingerprint,
@@ -1764,13 +1769,13 @@ export class Avafli {
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         platformOS: AVAFLI_CONSTANTS.PLATFORM_OS,
         sdkVersion: AVAFLI_CONSTANTS.SDK_VERSION,
+        ...(publisherUserId ? { publisherUserId } : {}),
       };
 
-      const response = await this.client.post<RegisterDeviceResponse>(
-        '/registerDevice',
-        request,
-        { requiresAuth: false }
-      );
+      // Through AvafliAPI, not the raw client: that is where the browser
+      // perimeter (reCAPTCHA) token is attached. Registration used to bypass it,
+      // so every web registration reached the backend as "no_token" (3.3.6).
+      const response = await this.api.registerDevice(request);
 
       // The backend returns the user identifier from the handshake. It is currently a
       // Firestore document ID (not a UUID v4), so accept any non-empty identifier rather

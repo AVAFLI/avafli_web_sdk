@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.3.6
+
+### Added
+
+- **`publisherUserId` on registration.** `configure({ user: { id } })` now sends the publisher's player id with `/registerDevice` (not only with `submitEmail`). A known player who shows up on a new device — cleared site data, Safari's 7-day cap on script-written storage, another browser — resolves to their existing account server-side instead of starting over as a Day-1 stranger. The SDK's own minted guest id is never sent as one.
+
+### Fixed
+
+- **Registration now carries the browser perimeter token.** `registerDevice` went through the raw network client, bypassing the `AvafliAPI` method that attaches the reCAPTCHA token, so every web registration reached the backend as "no token". Routed through `AvafliAPI`; nothing is withheld when reCAPTCHA is unavailable.
+- **Drawer scrolls inside pages that set `touch-action: none`.** H5 game shells (e.g. G123) put `touch-action: none` on `body`/`html` so the canvas owns every gesture. The overlay now sets `touch-action: manipulation` and the drawer's scroll regions `touch-action: pan-y`, so the dashboard can scroll on iOS Safari when embedded in such a page.
+- **Home-screen (standalone) pages keep the drawer above the home indicator.** Bottom-anchored footers and scroll regions include `env(safe-area-inset-bottom)`.
+- A stale code comment claimed marketing consent starts checked; both consent boxes start unchecked, as they always did.
+
+
 ## 3.3.5
 
 ### Fixed

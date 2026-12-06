@@ -6,7 +6,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0%2B-blue.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/AVAFLI/avafli_web_sdk/blob/main/LICENSE)
 
-Current release: **avafli-sdk 3.3.5** (npm) — the same build is served from the CDN at `https://sdk.avafli.com/avafli-sdk.umd.js`.
+Current release: **avafli-sdk 3.3.6** (npm) — the same build is served from the CDN at `https://sdk.avafli.com/avafli-sdk.umd.js`.
 
 The SDK registers the browser with Avafli, captures an email through its own opt-in screen, and opens a self-contained drawer once a day in which the visitor's daily entries are claimed automatically. Branding, copy, prize, streak ladder and behaviour flags all come from your publisher dashboard; the page integrates once.
 
@@ -44,9 +44,10 @@ The SDK registers the browser with Avafli, captures an email through its own opt
 <script src="https://sdk.avafli.com/avafli-sdk.umd.js"></script>
 ```
 
-- Served from Avafli's CDN with `Cache-Control: public, max-age=300` — browsers pick up a new release within five minutes. The URL has no version segment; the file is always the current release (3.3.5 today).
+- Served from Avafli's CDN with `Cache-Control: public, max-age=300` — browsers pick up a new release within five minutes. The URL has no version segment; the file is always the current release (3.3.6 today).
 - One file, 221 KB minified (62 KB gzipped). It exposes a global `Avafli`.
-- Because the URL always serves the latest release, a Subresource Integrity hash would break on every update — do not add `integrity=` to this tag. To pin a version (and use SRI), self-host the file: see [Self-hosting](#10-self-hosting-the-bundle-and-its-assets).
+- Because the URL always serves the latest release, a Subresource Integrity hash would break on every update — do not add `integrity=` to this tag.
+- **Pinned, immutable URL (for SRI and change control):** every release is also published at `https://sdk.avafli.com/v/<version>/avafli-sdk.umd.js` (e.g. `/v/3.3.6/`), served with `Cache-Control: immutable`, `Access-Control-Allow-Origin: *` and `Cross-Origin-Resource-Policy: cross-origin`. Use that URL with `crossorigin="anonymous"` and an `integrity=` hash when your security review requires it; you then move versions deliberately.
 
 ### npm / yarn / pnpm (Vite, webpack, Next.js, …)
 
@@ -131,7 +132,7 @@ Script-tag equivalent:
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
-| `id` | `string` | yes | Your stable user id. Sent to the backend as the publisher user id for attribution |
+| `id` | `string` | yes | Your stable user id. Sent with registration (3.3.6+) and with the email capture, so a known player on a new device or browser resolves to their existing account and streak, and your reporting can join Avafli data to your own player id. Never pass a value derived from the device; pass the id your own systems know the player by |
 | `firstName`, `lastName` | `string` | no | Letters, spaces, hyphens and apostrophes only, max 50 characters; `configure()` rejects otherwise. If omitted, the winner types them on the claim form |
 | `phone` | `string` | no | A US 10-digit number (a leading `+1` is accepted); non-digits are stripped. `configure()` rejects anything else |
 | `email` | `string` | no | Pre-fills the capture field **and locks it** so the visitor cannot attach themselves to someone else's account. Supplying it records no consent — the visitor still ticks the boxes and submits. A malformed value is ignored and the field stays editable |

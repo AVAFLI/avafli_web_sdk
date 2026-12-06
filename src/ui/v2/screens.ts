@@ -527,7 +527,7 @@ export function renderCapture(c: V2ExperienceController, logoUrl?: string | null
 
   // Two consent checkboxes, built by the same helper so they are identical in
   // every visual respect. The age gate starts UNCHECKED (affirmative action
-  // required) and gates the CTA; MARKETING consent starts CHECKED and never
+  // required) and gates the CTA; MARKETING consent also starts UNCHECKED and never
   // does — declining it costs the user neither their entry nor, if they are
   // drawn, their winner contact.
   let isAdult = false;

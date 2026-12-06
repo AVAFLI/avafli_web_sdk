@@ -260,6 +260,15 @@ export interface RegisterDeviceRequest {
   timezone?: string;
   platformOS?: string;
   sdkVersion?: string;
+  /**
+   * The publisher's own id for this player (configure({ user: { id } })).
+   * 3.3.6: sent on registration so a known player on a NEW device (cleared
+   * storage, Safari's 7-day script-storage cap, another browser) resolves to
+   * their existing account instead of a Day-1 stranger. Never a minted guest id.
+   */
+  publisherUserId?: string;
+  /** reCAPTCHA Enterprise token (api.ts attaches it; absent when unavailable). */
+  perimeterToken?: string;
 }
 
 export interface RegisterDeviceResponse {
@@ -896,7 +905,7 @@ export interface PresentationOptions {
 // ─── Constants ───
 
 export const AVAFLI_CONSTANTS = {
-  SDK_VERSION: '3.3.5',
+  SDK_VERSION: '3.3.6',
   PLATFORM_OS: 'Web',
   /**
    * Canonical Avafli privacy policy. 2.9.3: every "Privacy Policy" link used to

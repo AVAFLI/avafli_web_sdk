@@ -30,6 +30,11 @@ img { display: block; }
   inset: 0;
   z-index: 2147482998;
   overflow: hidden;
+  /* 3.3.6: H5 game shells (G123) set touch-action:none on body/html so the
+     canvas owns every gesture. Re-enable taps on the drawer and vertical
+     panning inside its scroll regions, else the dashboard cannot scroll
+     on iOS Safari when embedded in such a page. */
+  touch-action: manipulation;
   font-family: ${V2_INTER};
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -88,7 +93,7 @@ img { display: block; }
    without it the scroll region could never shrink — a dashboard taller than the
    drawer pushed the pinned footer (GOT IT) out of the sheet and overflow:hidden
    clipped it under Safari's toolbar. Now the body scrolls and the footer stays. */
-.wv2-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; -ms-overflow-style: none; overscroll-behavior: contain; }
+.wv2-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; -ms-overflow-style: none; overscroll-behavior: contain; touch-action: pan-y; }
 .wv2-scroll::-webkit-scrollbar { display: none; }
 
 /* Software-keyboard inset (keyboard.ts publishes --wv2-kb on the overlay):
@@ -99,9 +104,14 @@ img { display: block; }
    scroll-padding keeps native ensure-visible (autofill, tab focus) clear of
    the keyboard too. */
 .wv2-scroll, .wv2-claim-page {
-  padding-bottom: var(--wv2-kb, 0px);
-  scroll-padding-bottom: calc(var(--wv2-kb, 0px) + 16px);
+  padding-bottom: calc(var(--wv2-kb, 0px) + env(safe-area-inset-bottom, 0px));
+  scroll-padding-bottom: calc(var(--wv2-kb, 0px) + env(safe-area-inset-bottom, 0px) + 16px);
 }
+/* 3.3.6: home-screen (standalone PWA) pages on iPhone have no browser chrome,
+   so the bottom-anchored sheet's last row would sit under the home indicator.
+   The pinned dashboard footer carries the inset itself (its scroll region is
+   zeroed below). */
+.wv2-dash-footer { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 
 /* 2.9: the capture screen's radial accent glow (.wv2-top-glow) was removed —
    email capture now sits on the same flat gunmetal as the dashboard drawer. */
@@ -545,7 +555,7 @@ button.wv2-dash-notice { cursor: pointer; }
   }
   .wv2-sheet:has(.wv2-dash-footer) > .wv2-screen { height: auto; flex: 1 1 auto; min-height: 0; }
   /* The dashboard has no text field, so a stale keyboard inset must never pad it. */
-  .wv2-sheet:has(.wv2-dash-footer) .wv2-scroll { padding-bottom: 0; }
+  .wv2-sheet:has(.wv2-dash-footer) .wv2-scroll { padding-bottom: var(--wv2-kb, 0px); }
 }
 
 /* 3.3.4 — compact dashboard on short phone viewports (iPhone with Safari's
