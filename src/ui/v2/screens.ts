@@ -227,7 +227,7 @@ export function renderLegalLinks(
   recaptcha.textContent = 'Protected by reCAPTCHA — Google Privacy Policy and Terms apply';
   wrap.appendChild(recaptcha);
   if (showPoweredBy) {
-    wrap.appendChild(el('div', 'wv2-powered', 'Powered by Avafli'));
+    wrap.appendChild(el('div', 'wv2-powered', `Powered by © ${new Date().getFullYear()} AVAFLI, LLC`));
   }
   return wrap;
 }

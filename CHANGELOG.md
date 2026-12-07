@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.3.7
+
+### Changed
+
+- **Attribution line.** The line under the legal links on the entry form now reads “Powered by © <year> AVAFLI, LLC” (the year is computed at runtime), matching the website footer. Was “Powered by Avafli”. No API change.
+
 ## 3.3.6
 
 ### Added

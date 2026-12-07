@@ -6,7 +6,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0%2B-blue.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/AVAFLI/avafli_web_sdk/blob/main/LICENSE)
 
-Current release: **avafli-sdk 3.3.6** (npm) — the same build is served from the CDN at `https://sdk.avafli.com/avafli-sdk.umd.js`.
+Current release: **avafli-sdk 3.3.7** (npm) — the same build is served from the CDN at `https://sdk.avafli.com/avafli-sdk.umd.js`.
 
 The SDK registers the browser with Avafli, captures an email through its own opt-in screen, and opens a self-contained drawer once a day in which the visitor's daily entries are claimed automatically. Branding, copy, prize, streak ladder and behaviour flags all come from your publisher dashboard; the page integrates once.
 
@@ -52,7 +52,7 @@ The SDK registers the browser with Avafli, captures an email through its own opt
 ### npm / yarn / pnpm (Vite, webpack, Next.js, …)
 
 ```bash
-npm install avafli-sdk@^3.3.6
+npm install avafli-sdk@^3.3.7
 ```
 
 ```typescript
@@ -408,7 +408,7 @@ There is no deletion method: visitors delete their own data from the Privacy Pol
 | --- | --- | --- |
 | `AvafliError` | class | `code: AvafliErrorCode`, `message`, `originalError?`, `httpStatus?`, `details?`; `error.name === 'AvafliError'` |
 | `AvafliErrorCode` | enum | `not_configured`, `invalid_state`, `authentication_required`, `network_error`, `ineligible_today`, `giveaway_not_active`, `invalid_email`, `age_verification_required`, `rewarded_video_unavailable`, `invalid_configuration`, `service_unavailable` |
-| `AVAFLI_CONSTANTS` | object | `SDK_VERSION` (`'3.3.6'`, always equal to the package version), `PLATFORM_OS`, `PRIVACY_URL`, `DEFAULT_STREAK_LADDER`, `STORAGE_KEYS` |
+| `AVAFLI_CONSTANTS` | object | `SDK_VERSION` (`'3.3.7'`, always equal to the package version), `PLATFORM_OS`, `PRIVACY_URL`, `DEFAULT_STREAK_LADDER`, `STORAGE_KEYS` |
 | `AvafliConfiguration`, `AvafliOptions`, `AvafliUser`, `AvafliBranding`, `AvafliAutoOpen` | types | The `configure()` input |
 | `AnalyticsAdapter` (alias `AnalyticsAdapterInterface`) | type | Your adapter |
 | `Giveaway`, `GiveawayWinner`, `StreakState`, `MilestoneConfig`, `MilestoneAward`, `DailyEntryGrant`, `AdConfig`, `SDKConfig`, `ExperienceConfig`, `Theme`, `StorageProvider`, `Logger` | types | Payload shapes (the giveaway your analytics events refer to, `AvafliError.details`, the streak state) |
