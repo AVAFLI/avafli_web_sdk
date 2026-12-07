@@ -32,7 +32,7 @@ The SDK registers the browser with Avafli, captures an email through its own opt
 ## 1. Requirements
 
 - **An Avafli publisher account.** Your API keys are on the [publisher dashboard](https://sdk.avafli.com/dashboard). No account yet? [Contact Avafli](https://www.avafli.com/contact).
-- **Your site's domain registered as a Bundle ID** on the dashboard (for example `yourdomain.com`). On the web `bundleId` is the domain, not a reverse-DNS app id. The backend validates your key against that list and `configure()` rejects until the domain is listed. Your `avafli_test_` sandbox key accepts the same domains.
+- **Your site's domain registered under App & Site IDs** (Account tab) on the dashboard (for example `yourdomain.com`). On the web `bundleId` is the domain, not a reverse-DNS app id. The backend validates your key against that list and `configure()` rejects until the domain is listed. Your `avafli_test_` sandbox key accepts the same domains.
 - **A browser the SDK can run in:** any current Chrome, Edge, Firefox or Safari (desktop or mobile). The bundle is compiled to ES2022 and needs Shadow DOM, `fetch`, `AbortController`, `localStorage`/`sessionStorage` and cookies. Browsers that block site data still work within a page session (an in-memory fallback), but every load is a new visitor there. The hardened paths cover Safari < 15.4 (no `crypto.randomUUID`, no `:has()`) and plain-http pages.
 - **No build step is required** for the script tag. For bundlers, Node 16+ is needed to install the package (the SDK itself has zero runtime dependencies).
 
@@ -52,7 +52,7 @@ The SDK registers the browser with Avafli, captures an email through its own opt
 ### npm / yarn / pnpm (Vite, webpack, Next.js, …)
 
 ```bash
-npm install avafli-sdk@^3.3.5
+npm install avafli-sdk@^3.3.6
 ```
 
 ```typescript
@@ -90,7 +90,7 @@ try {
     },
 
     options: {
-      analyticsAdapter: myAnalytics, // optional — see section 8
+      analyticsAdapter: myAnalytics, // optional — see section 7
     },
   });
 } catch (e) {
@@ -121,18 +121,18 @@ Script-tag equivalent:
 | Field | Type | Required | What it does |
 | --- | --- | --- | --- |
 | `apiKey` | `string` | yes | `avafli_live_…` for your real giveaway, `avafli_test_…` for the sandbox ([below](#sandbox-key-avafli_test_)) |
-| `bundleId` | `string` | yes | Your site's domain, registered under Bundle IDs on the dashboard |
+| `bundleId` | `string` | yes | Your site's domain, registered under App & Site IDs (Account tab) on the dashboard |
 | `user` | `AvafliUser` | no | The signed-in visitor. Omit for a guest session |
 | `autoOpen` | `'always' \| 'returningUsersOnly' \| 'never'` | no | When the SDK may open the drawer on its own. Default `'always'`. [Section 5](#5-controlling-when-the-drawer-opens) |
 | `options` | `AvafliOptions` | no | See the table below |
 | `branding` | `AvafliBranding` | no | Client-side fallback for `logoUrl` and `primaryColor` only. The dashboard's branding always wins when set; the other fields on the type are accepted but not used by the current drawer |
-| `assetBaseUrl` | `string` | no | Where the drawer's fonts and images are fetched from. Default `https://sdk.avafli.com/sdk-assets/v2`. [Section 11](#10-self-hosting-the-bundle-and-its-assets) |
+| `assetBaseUrl` | `string` | no | Where the drawer's fonts and images are fetched from. Default `https://sdk.avafli.com/sdk-assets/v2`. [Section 10](#10-self-hosting-the-bundle-and-its-assets) |
 
 ### `AvafliUser`
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
-| `id` | `string` | yes | Your stable user id. Sent with registration (3.3.6+) and with the email capture, so a known player on a new device or browser resolves to their existing account and streak, and your reporting can join Avafli data to your own player id. Never pass a value derived from the device; pass the id your own systems know the player by |
+| `id` | `string` | yes | Your stable user id. Sent with registration (3.3.6+) and with the email capture, so a known player on a new device or browser resolves to their existing account and streak, and your reporting can join Avafli data to your own player id. Never pass a value derived from the device; pass the id your own systems know the player by. The SDK's own minted guest id is never sent |
 | `firstName`, `lastName` | `string` | no | Letters, spaces, hyphens and apostrophes only, max 50 characters; `configure()` rejects otherwise. If omitted, the winner types them on the claim form |
 | `phone` | `string` | no | A US 10-digit number (a leading `+1` is accepted); non-digits are stripped. `configure()` rejects anything else |
 | `email` | `string` | no | Pre-fills the capture field **and locks it** so the visitor cannot attach themselves to someone else's account. Supplying it records no consent — the visitor still ticks the boxes and submits. A malformed value is ignored and the field stays editable |
@@ -147,13 +147,13 @@ Three identity cases:
 
 | Field | Type | Default | What it does |
 | --- | --- | --- | --- |
-| `analyticsAdapter` | `{ track, identify }` | — | Receives every SDK event. [Section 8](#7-analytics) |
+| `analyticsAdapter` | `{ track, identify }` | — | Receives every SDK event. [Section 7](#7-analytics) |
 | `enableAgeGate` | `boolean` | `true` | Fallback only — the dashboard's `ageGateEnabled` wins when set |
 | `ageGateMinAge` | `number` | `18` | Fallback only — the dashboard's `ageGateMinAge` wins when set |
 | `deviceFingerprintProvider` | `() => Promise<string>` | — | Supply your own stable browser id instead of the SDK's random one. Called once per browser; the result is stored and reused |
 | `environment` | `'production'` | `'production'` | The only value. There is no separate staging endpoint — the sandbox key is how you test |
-| `enablePushReminders` | `boolean` | `false` | Gate for `Avafli.registerForPushNotifications()`, which is a logged no-op on the web in 3.3.1 (no VAPID key / service worker ships with the SDK) |
-| `debug` | `boolean` | `false` | Verbose SDK logging (3.3.1). `true` raises the SDK's logger to `debug` on `configure()`, so its debug/info lines (registration, auto-open decisions, token refresh, retries) reach the console prefixed `[Avafli]`; otherwise the bundles log at `warn` and above. Leave it off in production — the lines include user and giveaway identifiers |
+| `enablePushReminders` | `boolean` | `false` | Gate for `Avafli.registerForPushNotifications()`, which is a logged no-op on the web as of 3.3.6 (no VAPID key / service worker ships with the SDK) |
+| `debug` | `boolean` | `false` | Verbose SDK logging. `true` raises the SDK's logger to `debug` on `configure()`, so its debug/info lines (registration, auto-open decisions, token refresh, retries) reach the console prefixed `[Avafli]`; otherwise the bundles log at `warn` and above. Leave it off in production — the lines include user and giveaway identifiers |
 
 ### Sandbox key (`avafli_test_`)
 
@@ -164,7 +164,7 @@ Your dashboard shows two keys. Both hit the **same production backend** with ide
 | `avafli_live_…` | Your production site | Your real publisher tenant and your real giveaway |
 | `avafli_test_…` | Local dev, staging, CI, QA | A companion **sandbox tenant** with its own evergreen test giveaway |
 
-Sandbox users can never enter or win your real giveaway, sandbox traffic never counts toward your MAU or your bill, and the sandbox accepts the same Bundle IDs you registered for the live key. Draws against the sandbox giveaway are allowed (the winner is flagged as sandbox), so the winner flow can be exercised end to end — ask support to run one. Keys minted before the Avafli rename (`winr_test_…` / `winr_live_…`) remain valid.
+Sandbox users can never enter or win your real giveaway, sandbox traffic never counts toward your MAU or your bill, and the sandbox accepts the same App & Site IDs you registered for the live key. Draws against the sandbox giveaway are allowed (the winner is flagged as sandbox), so the winner flow can be exercised end to end — ask support to run one. Keys minted before the Avafli rename (`winr_test_…` / `winr_live_…`) remain valid.
 
 ### What `configure()` does
 
@@ -275,8 +275,8 @@ Closes the drawer programmatically (fires `avafli_modal_dismissed` with `reason:
 9. **Presentation:** try `autoOpen: 'never'` with a button calling `Avafli.present()`, and `holdAutoOpen()` before `configure()` / `releaseAutoOpen()` later.
 10. **Deletion:** inside the drawer, Privacy Policy → "Delete my data", confirm; `avafli_opted_out` reaches your adapter, `present()` must resolve `false`, and 24 hours later (or after clearing the two `winr_opted_out*` keys) the capture flow returns as a brand-new participant.
 11. **Safari specifically** (iPhone and Mac): confirm the account survives closing and reopening the browser (device-id cookie), that Private Browsing behaves as a new visitor per tab (expected — site data is blocked), that the legal overlay loads (it is blocked only if *your* CSP's `frame-src` excludes `sdk.avafli.com`), and that the software keyboard never hides VERIFY / submit buttons on the code and claim screens.
+12. **CSP:** with your production policy applied, open the drawer and the Privacy Policy and check the console for blocked fonts, images, frames or `connect-src` — [section 8](#8-content-security-policy).
 13. **Winner flow:** once a draw has been run against your sandbox giveaway, reload the winner's browser: splash → code → form → confirmation. Close the drawer and reload — it must reopen on the splash.
-12. **CSP:** with your production policy applied, open the drawer and the Privacy Policy and check the console for blocked fonts, images, frames or `connect-src` — [section 9](#8-content-security-policy).
 
 ## 7. Analytics
 
@@ -398,7 +398,7 @@ All methods are `static` on the `Avafli` class. In the script-tag build the glob
 | `isAvailable` | `boolean` (getter) | `false` until configured, and whenever the account/key is suspended or revoked |
 | `unavailableReason` | `AvafliError \| null` (getter) | The `service_unavailable` error when suspended, else `null` |
 | `refreshConfig` | `() => Promise<void>` | Re-fetch the dashboard config (branding, flags) without reopening. Rejects with `network_error` on failure |
-| `registerForPushNotifications` | `() => Promise<void>` | Logged no-op on the web in 3.3.1 (needs `enablePushReminders` and, in a future build, VAPID + a service worker) |
+| `registerForPushNotifications` | `() => Promise<void>` | Logged no-op on the web as of 3.3.6 (needs `enablePushReminders` and, in a future build, VAPID + a service worker) |
 
 There is no deletion method: visitors delete their own data from the Privacy Policy screen inside the experience ([section 4](#4-what-the-visitor-sees)); `Avafli.optOut()` was removed in 3.3.1. `Avafli.getAPI()`, `Avafli.submitEmailAndAdopt()` and `Avafli.getResolvedSDKConfig()` exist on the class for the drawer's own code only; since 3.3.1 they are stripped from the published typings and are not a host-page API.
 
@@ -408,7 +408,7 @@ There is no deletion method: visitors delete their own data from the Privacy Pol
 | --- | --- | --- |
 | `AvafliError` | class | `code: AvafliErrorCode`, `message`, `originalError?`, `httpStatus?`, `details?`; `error.name === 'AvafliError'` |
 | `AvafliErrorCode` | enum | `not_configured`, `invalid_state`, `authentication_required`, `network_error`, `ineligible_today`, `giveaway_not_active`, `invalid_email`, `age_verification_required`, `rewarded_video_unavailable`, `invalid_configuration`, `service_unavailable` |
-| `AVAFLI_CONSTANTS` | object | `SDK_VERSION` (`'3.3.1'`, always equal to the package version), `PLATFORM_OS`, `PRIVACY_URL`, `DEFAULT_STREAK_LADDER`, `STORAGE_KEYS` |
+| `AVAFLI_CONSTANTS` | object | `SDK_VERSION` (`'3.3.6'`, always equal to the package version), `PLATFORM_OS`, `PRIVACY_URL`, `DEFAULT_STREAK_LADDER`, `STORAGE_KEYS` |
 | `AvafliConfiguration`, `AvafliOptions`, `AvafliUser`, `AvafliBranding`, `AvafliAutoOpen` | types | The `configure()` input |
 | `AnalyticsAdapter` (alias `AnalyticsAdapterInterface`) | type | Your adapter |
 | `Giveaway`, `GiveawayWinner`, `StreakState`, `MilestoneConfig`, `MilestoneAward`, `DailyEntryGrant`, `AdConfig`, `SDKConfig`, `ExperienceConfig`, `Theme`, `StorageProvider`, `Logger` | types | Payload shapes (the giveaway your analytics events refer to, `AvafliError.details`, the streak state) |
@@ -429,7 +429,7 @@ npm run demo        # serves the repo at http://localhost:8787
 
 ## 14. Links
 
-- **Publisher dashboard (keys, Bundle IDs, giveaways, branding):** [sdk.avafli.com/dashboard](https://sdk.avafli.com/dashboard)
+- **Publisher dashboard (keys, App & Site IDs, giveaways, branding):** [sdk.avafli.com/dashboard](https://sdk.avafli.com/dashboard)
 - **Web integration guide:** [sdk.avafli.com/web](https://sdk.avafli.com/web)
 - **Official Rules / Privacy Policy as shown in the drawer:** [sdk.avafli.com/sdk/rules](https://sdk.avafli.com/sdk/rules) · [sdk.avafli.com/sdk/privacy](https://sdk.avafli.com/sdk/privacy)
 - **npm:** [npmjs.com/package/avafli-sdk](https://www.npmjs.com/package/avafli-sdk) · **Source:** [github.com/AVAFLI/avafli_web_sdk](https://github.com/AVAFLI/avafli_web_sdk) · **Changelog:** [CHANGELOG.md](CHANGELOG.md)
