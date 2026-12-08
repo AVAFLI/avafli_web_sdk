@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.4.3 (2026-12-08)
+
+### Added
+
+- **Haptics on iPhone.** iOS Safari has no vibration API, so 3.4.0's haptics did nothing there. The drawer now keeps a hidden native toggle switch (`<input type="checkbox" switch>`, iOS 17.4+) on the page and flips it inside the tap, which plays the system's light haptic. It is one intensity, so success, error and the celebration become two or three quick taps instead of patterns. `navigator.vibrate` is still preferred where it exists; `options.haptics: false` turns both off.
+
 ## 3.4.2 (2026-12-08)
 
 ### Fixed

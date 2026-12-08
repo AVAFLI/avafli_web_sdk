@@ -5,7 +5,10 @@ import {
   haptic,
   hapticsEnabled,
   hapticsSupported,
+  resetHapticSwitchForTests,
   setHapticsEnabled,
+  SWITCH_FLIPS,
+  switchHapticSupported,
 } from '../src/ui/v2/haptics';
 import { V2ControllerDeps, V2ExperienceController } from '../src/ui/v2/controller';
 import { AvafliAPI } from '../src/network/api';
@@ -118,5 +121,87 @@ describe('options.haptics → controller dep', () => {
     const vibrate = withVibrate();
     haptic('tap');
     expect(vibrate).not.toHaveBeenCalled();
+  });
+});
+
+describe('iOS fallback: hidden <input type="checkbox" switch> (3.4.3)', () => {
+  const proto = HTMLInputElement.prototype as unknown as Record<string, unknown>;
+
+  function withSwitch(): void {
+    Object.defineProperty(proto, 'switch', { value: false, configurable: true, writable: true });
+  }
+  function withoutSwitch(): void {
+    delete proto['switch'];
+  }
+
+  afterEach(() => {
+    withoutSwitch();
+    withoutVibrate();
+    document.getElementById('avafli-haptic-switch')?.remove();
+    resetHapticSwitchForTests();
+    vi.useRealTimers();
+  });
+
+  it('is unsupported when neither vibrate nor the switch attribute exists', () => {
+    withoutVibrate();
+    withoutSwitch();
+    expect(switchHapticSupported()).toBe(false);
+    expect(hapticsSupported()).toBe(false);
+    expect(haptic('tap')).toBe(false);
+    expect(document.getElementById('avafli-haptic-switch')).toBeNull();
+  });
+
+  it('flips one hidden switch on the page for a tap', () => {
+    withoutVibrate();
+    withSwitch();
+    expect(switchHapticSupported()).toBe(true);
+    expect(hapticsSupported()).toBe(true);
+
+    expect(haptic('tap')).toBe(true);
+    const input = document.getElementById('avafli-haptic-switch') as HTMLInputElement;
+    expect(input).not.toBeNull();
+    expect(input.type).toBe('checkbox');
+    expect(input.hasAttribute('switch')).toBe(true);
+    expect(input.getAttribute('aria-hidden')).toBe('true');
+    expect(input.style.display).not.toBe('none');
+    expect(input.checked).toBe(true);
+
+    haptic('select');
+    expect(input.checked).toBe(false);
+    expect(document.querySelectorAll('#avafli-haptic-switch')).toHaveLength(1);
+  });
+
+  it('runs a short series of flips for the patterned kinds', () => {
+    vi.useFakeTimers();
+    withoutVibrate();
+    withSwitch();
+    haptic('tap');
+    const input = document.getElementById('avafli-haptic-switch') as HTMLInputElement;
+    const click = vi.spyOn(input, 'click');
+
+    haptic('error');
+    expect(click).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(70);
+    expect(click).toHaveBeenCalledTimes(2);
+    vi.advanceTimersByTime(70);
+    expect(click).toHaveBeenCalledTimes(3);
+    vi.advanceTimersByTime(1000);
+    expect(click).toHaveBeenCalledTimes(SWITCH_FLIPS.error.count);
+  });
+
+  it('prefers navigator.vibrate when both exist', () => {
+    const vibrate = withVibrate();
+    withSwitch();
+    expect(haptic('tap')).toBe(true);
+    expect(vibrate).toHaveBeenCalledTimes(1);
+    expect(document.getElementById('avafli-haptic-switch')).toBeNull();
+  });
+
+  it('respects the publisher gate', () => {
+    withoutVibrate();
+    withSwitch();
+    setHapticsEnabled(false);
+    expect(haptic('tap')).toBe(false);
+    expect(document.getElementById('avafli-haptic-switch')).toBeNull();
   });
 });
