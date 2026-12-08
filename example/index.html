@@ -211,8 +211,21 @@ window.fetch = async (url, init) => {
       return ok({ giveaway: giveaway(), sdkConfig: sdkConfig(), ...userPayload() });
     case 'submitEmail':
       log('→ submitEmail', body.email, '(ageConfirmed:', body.ageConfirmed + ', marketingConsent:', body.marketingConsent + ')');
+      // An address containing "+code" plays the EXISTING-account path: the
+      // SDK shows the 6-digit code screen; 123456 verifies, anything else fails.
+      if (/\+code/i.test(body.email || '')) { log('→ submitEmail → verificationRequired (type 123456)'); return ok({ success: true, verificationRequired: true }); }
       state.emailConsent = true; saveState();
       return ok({ success: true });
+    case 'verifyAdoptionCode':
+      await new Promise(r => setTimeout(r, 1500));   // long enough to see the CHECKING… state
+      if (body.code !== '123456') { log('→ verifyAdoptionCode → wrong code'); return err(400, 'Invalid code'); }
+      state.emailConsent = true; saveState();
+      log('→ verifyAdoptionCode → ok');
+      return ok({ success: true });
+    case 'resendEmailVerification':
+    case 'restageAdoption':
+      await new Promise(r => setTimeout(r, 800));
+      return ok({ sent: true });
     case 'claimDailyEntries': {
       if (!state.emailConsent) return err(412, 'Email confirmation required');
       if (claimedToday()) { log('→ claimDailyEntries → Already claimed today'); return err(409, 'Already claimed today'); }
