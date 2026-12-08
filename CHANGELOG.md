@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.3.10
+
+### Changed
+
+- **Email-capture screen.** On phones the drawer is now sized to its content, the way the dashboard and the how-it-works screen are: header, titles, prize strip, form, button and the legal lines, with the legal text a few points under the button instead of pinned to the bottom of a full-height drawer with a void above it. While a field has focus the keyboard inset still grows the drawer towards the cap and the focused field is scrolled clear of the keyboard; closing the keyboard shrinks it back. Desktop (the centered card at 768px and up) is unchanged. No API change.
+
 ## 3.3.9
 
 ### Changed

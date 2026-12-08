@@ -270,6 +270,10 @@ img { display: block; }
    space — the auto margin resolves to 0, the stack's own 18px gap keeps a
    minimum breathing room, and the screen simply scrolls. */
 .wv2-capture-legal { display: flex; flex-direction: column; gap: 3px; padding-bottom: 24px; margin-top: auto; }
+/* 3.3.10: content-sized drawer on phones — the legal block sits a fixed 6px
+   under the CTA (the stack's 18px gap + this) instead of being pushed to the
+   bottom of a fixed-height drawer. */
+@media (max-width: 767px) { .wv2-capture-legal { margin-top: 6px; } }
 .wv2-capture-disclaimer {
   font-size: 12px; color: ${c.textTertiary}; text-align: center;
   padding: 0 30px; margin-bottom: 3px;
@@ -549,14 +553,21 @@ button.wv2-dash-notice { cursor: pointer; }
    designed around. :has() — Safari 15.4+/Chrome 105+; older browsers fall
    back to the fixed height above. */
 @media (max-width: 767px) {
-  .wv2-sheet:has(.wv2-dash-footer), .wv2-sheet:has(.wv2-hiw) {
+  .wv2-sheet:has(.wv2-dash-footer), .wv2-sheet:has(.wv2-hiw), .wv2-sheet:has(.wv2-capture-stack) {
     height: auto;
     max-height: calc(100vh - 24px);
     max-height: calc(100dvh - 24px);
     display: flex; flex-direction: column;
   }
   .wv2-sheet:has(.wv2-dash-footer) > .wv2-screen,
-  .wv2-sheet:has(.wv2-hiw) > .wv2-screen { height: auto; flex: 1 1 auto; min-height: 0; }
+  .wv2-sheet:has(.wv2-hiw) > .wv2-screen,
+  .wv2-sheet:has(.wv2-capture-stack) > .wv2-screen { height: auto; flex: 1 1 auto; min-height: 0; }
+  /* 3.3.10: the email-capture screen is content-sized too (header, titles,
+     prize strip, form, CTA, legal), so the drawer is as tall as the form and
+     no void opens between the button and the legal text. The keyboard inset
+     (--wv2-kb, padded into .wv2-scroll) grows the drawer towards the cap while
+     a field is focused, and the focused field is scrolled clear of the
+     keyboard as before; closing the keyboard shrinks it back. */
   /* The dashboard has no text field, so a stale keyboard inset must never pad it. */
   .wv2-sheet:has(.wv2-dash-footer) .wv2-scroll { padding-bottom: var(--wv2-kb, 0px); }
   /* 3.3.9: how-it-works is content-sized the same way (header + strip + three
