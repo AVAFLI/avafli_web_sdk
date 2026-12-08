@@ -233,67 +233,49 @@ describe('code screen — busy state', () => {
   });
 });
 
-describe('code screen — Paste code', () => {
-  it('is hidden when navigator.clipboard.readText is absent', async () => {
-    setClipboard(null);
+describe('code screen — no Paste button; the digits survive the busy re-render (3.4.4)', () => {
+  it('renders no "Paste code" control even where the clipboard can be read', async () => {
+    setClipboard(async () => '123456');
     const { c } = await onVerifyScreen();
     expect(renderEmailVerify(c, null).querySelector('.wv2-code-paste')).toBeNull();
   });
 
-  it('reads "Your code is 123 456", fills the field and submits', async () => {
-    const readText = vi.fn(async () => 'Your code is 123 456');
-    setClipboard(readText);
+  it('a pasted "Your code is 123 456" fills the field, which keeps the digits while CHECKING…', async () => {
     const { c, confirm } = await onVerifyScreen();
     const screen = renderEmailVerify(c, null);
-    const paste = q<HTMLButtonElement>(screen, '.wv2-code-paste');
-    expect(paste.textContent).toBe(AvafliV2Strings.codePaste);
-    expect(paste.disabled).toBe(false);
-
-    paste.dispatchEvent(new Event('click'));
-    await flush();
-    expect(readText).toHaveBeenCalledTimes(1);
-    expect(q<HTMLInputElement>(screen, '.wv2-code-input').value).toBe('123456');
+    const input = q<HTMLInputElement>(screen, '.wv2-code-input');
+    const ev = new Event('paste') as Event & { clipboardData: { getData: () => string } };
+    (ev as unknown as { clipboardData: unknown }).clipboardData = { getData: () => 'Your code is 123 456' };
+    input.dispatchEvent(ev);
+    expect(input.value).toBe('123456');
     expect(confirm).toHaveBeenCalledWith({ code: '123456' });
-    expect(screen.querySelector<HTMLElement>('.wv2-code-note')!.style.display).toBe('none');
+    // The check is in flight: the screen the controller re-renders now shows the same digits.
+    expect(c.isVerifyingCode).toBe(true);
+    expect(c.codeDraft).toBe('123456');
+    const again = renderEmailVerify(c, null);
+    const input2 = q<HTMLInputElement>(again, '.wv2-code-input');
+    expect(input2.value).toBe('123456');
+    expect(input2.readOnly).toBe(true);
   });
 
-  it('shows the "no code" note for a moment, without touching codeError', async () => {
-    vi.useFakeTimers();
-    setClipboard(async () => 'see you at 7pm');
+  it('typed digits survive a re-render too, and a wrong code empties the field', async () => {
     const { c, confirm } = await onVerifyScreen();
-    const screen = renderEmailVerify(c, null);
-
-    q<HTMLButtonElement>(screen, '.wv2-code-paste').dispatchEvent(new Event('click'));
-    await vi.advanceTimersByTimeAsync(0);
-    const note = q<HTMLElement>(screen, '.wv2-code-note');
-    expect(note.textContent).toBe(AvafliV2Strings.codePasteEmpty);
-    expect(note.style.display).toBe('');
-    expect(note.className).toBe('wv2-code-note');
-    expect(c.codeError).toBeNull();
-    expect(confirm).not.toHaveBeenCalled();
-
-    await vi.advanceTimersByTimeAsync(2600);
-    expect(note.style.display).toBe('none');
-    expect(note.textContent).toBe('');
-  });
-
-  it('shows the same note when the clipboard read is refused', async () => {
-    setClipboard(async () => {
-      throw new DOMException('denied', 'NotAllowedError');
+    confirm.mockImplementationOnce(async () => {
+      throw new Error('Invalid code');
     });
-    const { c } = await onVerifyScreen();
     const screen = renderEmailVerify(c, null);
-    q<HTMLButtonElement>(screen, '.wv2-code-paste').dispatchEvent(new Event('click'));
+    const input = q<HTMLInputElement>(screen, '.wv2-code-input');
+    input.value = '123';
+    input.dispatchEvent(new Event('input'));
+    expect(c.codeDraft).toBe('123');
+    expect(q<HTMLInputElement>(renderEmailVerify(c, null), '.wv2-code-input').value).toBe('123');
+    input.value = '123456';
+    input.dispatchEvent(new Event('input'));
+    expect(confirm).toHaveBeenCalledWith({ code: '123456' });
     await flush();
-    expect(q<HTMLElement>(screen, '.wv2-code-note').textContent).toBe(AvafliV2Strings.codePasteEmpty);
-    expect(c.codeError).toBeNull();
-  });
-
-  it('is disabled while a code is being checked', async () => {
-    setClipboard(async () => '123456');
-    const { c } = await onVerifyScreen();
-    c.isVerifyingCode = true;
-    expect(renderEmailVerify(c, null).querySelector<HTMLButtonElement>('.wv2-code-paste')!.disabled).toBe(true);
+    await flush();
+    expect(c.codeDraft).toBeNull();
+    expect(q<HTMLInputElement>(renderEmailVerify(c, null), '.wv2-code-input').value).toBe('');
   });
 });
 

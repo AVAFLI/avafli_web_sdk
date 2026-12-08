@@ -6,7 +6,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0%2B-blue.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/AVAFLI/avafli_web_sdk/blob/main/LICENSE)
 
-Current release: **avafli-sdk 3.4.3** (npm) — the same build is served from the CDN at `https://sdk.avafli.com/avafli-sdk.umd.js`.
+Current release: **avafli-sdk 3.4.4** (npm) — the same build is served from the CDN at `https://sdk.avafli.com/avafli-sdk.umd.js`.
 
 The SDK registers the browser with Avafli, captures an email through its own opt-in screen, and opens a self-contained drawer once a day in which the visitor's daily entries are claimed automatically. Branding, copy, prize, streak ladder and behaviour flags all come from your publisher dashboard; the page integrates once.
 
@@ -52,7 +52,7 @@ The SDK registers the browser with Avafli, captures an email through its own opt
 ### npm / yarn / pnpm (Vite, webpack, Next.js, …)
 
 ```bash
-npm install avafli-sdk@^3.4.3
+npm install avafli-sdk@^3.4.4
 ```
 
 ```typescript
@@ -154,7 +154,7 @@ Three identity cases:
 | `environment` | `'production'` | `'production'` | The only value. There is no separate staging endpoint — the sandbox key is how you test |
 | `enablePushReminders` | `boolean` | `false` | Gate for `Avafli.registerForPushNotifications()`, which is a logged no-op on the web as of 3.3.6 (no VAPID key / service worker ships with the SDK) |
 | `debug` | `boolean` | `false` | Verbose SDK logging. `true` raises the SDK's logger to `debug` on `configure()`, so its debug/info lines (registration, auto-open decisions, token refresh, retries) reach the console prefixed `[Avafli]`; otherwise the bundles log at `warn` and above. Leave it off in production — the lines include user and giveaway identifiers |
-| `haptics` | `boolean` | `true` | Haptic feedback in the drawer (3.4.0): a short buzz on buttons, text links and the header icons, a lighter one on checkbox toggles, a two-beat pattern when an email or code is accepted, a heavier one on a wrong code or failed submit, a longer one on the daily-claim celebration. Uses `navigator.vibrate` on Android browsers; on iOS 17.4+ Safari and in-app browsers it flips a hidden native switch, which plays the system's light tap (patterns become one to three taps). Desktop browsers get nothing. `false` turns it off everywhere |
+| `haptics` | `boolean` | `true` | Haptic feedback in the drawer (3.4.0): a short buzz on buttons, text links and the header icons, a lighter one on checkbox toggles, a two-beat pattern when an email or code is accepted, a heavier one on a wrong code or failed submit, a longer one on the daily-claim celebration. Uses `navigator.vibrate` on Android browsers. On iOS 17.4+ Safari and in-app browsers (3.4.4) every tappable control carries a hidden native switch the touch toggles, which plays the system's light tap on each press; iOS cannot play patterns from a page, so the outcome haptics are Android-only. Desktop browsers get nothing. `false` turns it off everywhere |
 
 ### Sandbox key (`avafli_test_`)
 

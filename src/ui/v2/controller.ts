@@ -147,7 +147,7 @@ export interface V2ControllerDeps {
   resendEmailVerification?: () => Promise<unknown>;
   /**
    * Haptic feedback on buttons, toggles and the daily-claim reveal (3.4.0,
-   * `options.haptics`). Default on; only Android browsers can act on it.
+   * `options.haptics`). Default on; Android vibrates, iPhone taps on press.
    */
   haptics?: boolean;
   /**
@@ -701,6 +701,7 @@ export class V2ExperienceController {
     if (this.deps.adoptionPending) {
       if (giveaway) this.giveaway = giveaway;
       this.codeError = null;
+      this.codeDraft = null;
       this.state = { kind: 'codeEntry', reentry: true };
       return true;
     }
@@ -960,6 +961,7 @@ export class V2ExperienceController {
       // Screen FIRST — the person is looking at the code prompt before any
       // e-mail goes out, never at a cached dashboard while the send races.
       this.codeError = null;
+      this.codeDraft = null;
       if (this.state.kind !== 'codeEntry') {
         this.transition({ kind: 'codeEntry', reentry: true });
       } else {
@@ -1449,6 +1451,14 @@ export class V2ExperienceController {
   public isResendingCode = false;
   /** Last code-check failure, shown inline on the code screen. */
   public codeError: string | null = null;
+  /**
+   * The digits in the code field right now (3.4.4). The screen re-renders
+   * when a check or a resend starts, and before this the field came back
+   * EMPTY — six pasted digits vanished behind the placeholder dots the moment
+   * the check began. Kept here so every render puts them back; cleared when
+   * a check fails (the field empties for the next try) or the screen is left.
+   */
+  public codeDraft: string | null = null;
 
   /** Submit the 6-digit adoption code; on approval the merge completes and the
    *  normal reload takes the (now canonical) user to the dashboard. */
@@ -1456,6 +1466,7 @@ export class V2ExperienceController {
     if (this.state.kind !== 'codeEntry' || this.isVerifyingCode) return;
     this.isVerifyingCode = true;
     this.codeError = null;
+    this.codeDraft = code;
     this.onChange?.(this.state);
     try {
       await this.deps.verifyAdoptionCode?.({ code });
@@ -1470,6 +1481,7 @@ export class V2ExperienceController {
       const message = error instanceof Error ? error.message : String(error);
       logger.warn('Adoption code check failed:', error);
       haptic('error');
+      this.codeDraft = null;
       // NEVER render raw backend text — map the failure to fixed copy.
       // 3.1.9: an expired code, a burned attempt budget, or a pending record
       // the backend has already dropped are all dead ends for the OLD code —
@@ -1614,6 +1626,7 @@ export class V2ExperienceController {
     if (this.state.kind !== 'emailVerify' || this.isVerifyingCode) return;
     this.isVerifyingCode = true;
     this.codeError = null;
+    this.codeDraft = code;
     this.onChange?.(this.state);
     try {
       await this.deps.confirmEmailVerification?.({ code });
@@ -1628,6 +1641,7 @@ export class V2ExperienceController {
       // NEVER render raw backend text — map to the fixed adoption copy.
       const message = error instanceof Error ? error.message : String(error);
       haptic('error');
+      this.codeDraft = null;
       if (/expired/i.test(message)) {
         this.codeError = AvafliV2Strings.codeExpired;
       } else if (/attempts/i.test(message)) {

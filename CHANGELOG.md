@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.4.4 (2026-12-08)
+
+### Fixed
+
+- **Haptics on iPhone, for real.** 3.4.3 flipped a hidden native switch from script, and iOS plays nothing for that. The drawer now lays a transparent native switch over every button, text link, header icon and checkbox row, so the person's own touch toggles it (iOS 17.4+): one light tap per press, and the click still reaches the control. There is no way to play a pattern from a page on iOS, so success, error and the celebration stay silent there; Android still vibrates for all of them. `options.haptics: false` turns both off.
+- **Code screen: the digits stayed on screen.** The moment a check or a resend started, the screen re-rendered with an empty field, so six pasted digits vanished behind the placeholder dots and the paste looked ignored. The field now keeps its digits through the busy state (dimmed, read-only) and empties only after a wrong code.
+- **Pasting "Your code is 123 456" into the field** takes the six-digit code out of the text instead of the first six characters.
+
+### Removed
+
+- **"Paste code" button.** A page cannot see what is on the clipboard without reading it, and on iPhone that read is a second system Paste prompt the person had to find and tap, which read as "No code on the clipboard" when they did not. The native long-press Paste and the keyboard's one-time-code suggestion stay.
+
+
 ## 3.4.3 (2026-12-08)
 
 ### Added

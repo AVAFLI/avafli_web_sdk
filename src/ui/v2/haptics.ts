@@ -1,15 +1,18 @@
 /**
- * Haptic feedback for the drawer (3.4.0, iOS fallback 3.4.3).
+ * Haptic feedback for the drawer (3.4.0, iPhone 3.4.4).
  *
  * The web has exactly one haptics API, `navigator.vibrate`, and only Android
  * browsers (Chrome, Samsung Internet, Firefox) implement it. iOS Safari does
  * not expose it at all. There, since iOS 17.4, the native toggle switch
- * (`<input type="checkbox" switch>`) plays the system's light haptic when it
- * flips, so this module keeps one hidden on the page and flips it inside the
- * tap handler. That is a single intensity: patterns become a short run of
- * flips, which reads as "one, two, three" rather than light/heavy. Nothing in
- * this module can throw: a missing API, a browser that refuses the call
- * (both need a user gesture), or a frozen navigator all fall through quietly.
+ * (`<input type="checkbox" switch>`) plays the system's light haptic when the
+ * PERSON flips it — a programmatic `click()` plays nothing (3.4.3 tried that
+ * and nobody felt it). So on iPhone every tappable element gets a transparent
+ * label laid over it with a hidden switch inside ({@link attachTapHaptic}):
+ * the real touch toggles the switch, the phone taps back, and the click still
+ * bubbles to the element's own handler. That gives one light tap per press;
+ * the outcome kinds (success, error, celebrate) have no iOS equivalent and
+ * stay silent there. Nothing in this module can throw: a missing API, a
+ * browser that refuses the call, or a frozen navigator all fall through quietly.
  *
  * Kinds, and where the drawer uses them:
  *  - `tap`       — pills / CTAs, text buttons, the header's icon buttons
@@ -82,96 +85,69 @@ export function hapticsSupported(): boolean {
   return vibrateSupported() || switchHapticSupported();
 }
 
-/**
- * How many switch flips stand in for each pattern on iOS, and the gap between
- * them. One flip is one light tap; the runs are short so the success and
- * error ones still land inside the gesture's activation window.
- */
-export const SWITCH_FLIPS: Readonly<Record<HapticKind, { count: number; gapMs: number }>> = {
-  tap: { count: 1, gapMs: 0 },
-  select: { count: 1, gapMs: 0 },
-  success: { count: 2, gapMs: 90 },
-  warning: { count: 2, gapMs: 140 },
-  error: { count: 3, gapMs: 70 },
-  celebrate: { count: 3, gapMs: 120 },
-};
-
-const SWITCH_ID = 'avafli-haptic-switch';
-let switchEl: HTMLInputElement | null = null;
+/** Class of the overlay {@link attachTapHaptic} adds; styled in v2-styles.ts. */
+export const HAPTIC_TRIGGER_CLASS = 'wv2-haptic-trigger';
 
 /**
- * The hidden switch, created on first use and parked on `document.body`. It
- * has to be in the document for the flip to count; it is kept off-screen and
- * out of the accessibility tree rather than `display: none`, which WebKit
- * treats as not rendered and skips the haptic for.
+ * True where the tap overlay is the way to a haptic: the gate is open, there
+ * is no `navigator.vibrate` (Android handles taps programmatically), the
+ * browser knows the `switch` attribute and the device is a touch screen
+ * (desktop Safari knows the attribute but has nothing to buzz).
  */
-function hapticSwitch(): HTMLInputElement | null {
-  if (switchEl && switchEl.isConnected) return switchEl;
+export function tapOverlayWanted(): boolean {
+  if (!enabled || vibrateSupported() || !switchHapticSupported()) return false;
   try {
-    const existing = document.getElementById(SWITCH_ID);
-    if (existing instanceof HTMLInputElement) {
-      switchEl = existing;
-      return switchEl;
-    }
-    const input = document.createElement('input');
-    input.type = 'checkbox';
-    input.setAttribute('switch', '');
-    input.id = SWITCH_ID;
-    input.tabIndex = -1;
-    input.setAttribute('aria-hidden', 'true');
-    input.style.cssText =
-      'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;margin:0;';
-    (document.body ?? document.documentElement).appendChild(input);
-    switchEl = input;
-    return input;
-  } catch {
-    return null;
-  }
-}
-
-/** Flip the hidden switch `count` times, `gapMs` apart. */
-function flipSwitch(count: number, gapMs: number): boolean {
-  const input = hapticSwitch();
-  if (!input) return false;
-  try {
-    input.click();
+    return typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0;
   } catch {
     return false;
   }
-  for (let i = 1; i < count; i++) {
-    setTimeout(() => {
-      try {
-        input.click();
-      } catch {
-        /* the activation window closed; the first flip already played */
-      }
-    }, gapMs * i);
-  }
-  return true;
 }
 
 /**
- * Fire one haptic. Returns true when the browser accepted the pattern, false
- * when haptics are off, unsupported, or refused. Never throws. Prefers the
- * real vibration API; falls back to the iOS switch flip.
+ * Give a tappable element a haptic on iPhone. Lays a transparent `<label>`
+ * over it holding a hidden native switch: the person's touch lands on the
+ * label, which toggles the switch (the system's light tap) and bubbles the
+ * click up to the element's own listener. The switch's own synthetic click is
+ * stopped so the listener runs once. A disabled element's overlay is inert
+ * (`:disabled > .wv2-haptic-trigger { pointer-events: none }`). Returns the
+ * element; a no-op everywhere the overlay is not wanted, and never throws.
  */
-export function haptic(kind: HapticKind): boolean {
-  if (!enabled) return false;
-  if (vibrateSupported()) {
-    try {
-      return navigator.vibrate(HAPTIC_PATTERNS[kind]) === true;
-    } catch {
-      return false;
+export function attachTapHaptic<T extends HTMLElement>(target: T): T {
+  if (!tapOverlayWanted()) return target;
+  try {
+    for (const child of Array.from(target.children)) {
+      if (child.classList.contains(HAPTIC_TRIGGER_CLASS)) return target;
     }
+    const label = document.createElement('label');
+    label.className = HAPTIC_TRIGGER_CLASS;
+    label.setAttribute('aria-hidden', 'true');
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.setAttribute('switch', '');
+    input.tabIndex = -1;
+    input.setAttribute('aria-hidden', 'true');
+    input.addEventListener('click', (event) => event.stopPropagation());
+    label.appendChild(input);
+    const position = getComputedStyle(target).position;
+    if (!position || position === 'static') target.style.position = 'relative';
+    target.appendChild(label);
+  } catch {
+    /* an element outside a document, or a frozen DOM: leave it as it was */
   }
-  if (switchHapticSupported()) {
-    const { count, gapMs } = SWITCH_FLIPS[kind];
-    return flipSwitch(count, gapMs);
-  }
-  return false;
+  return target;
 }
 
-/** Test hook: forget the cached switch element. */
-export function resetHapticSwitchForTests(): void {
-  switchEl = null;
+/**
+ * Fire one haptic from script. Returns true when the browser accepted the
+ * pattern, false when haptics are off, unsupported, or refused. Never throws.
+ * Only `navigator.vibrate` can do this; on iPhone the taps come from
+ * {@link attachTapHaptic} and this returns false.
+ */
+export function haptic(kind: HapticKind): boolean {
+  if (!enabled || !vibrateSupported()) return false;
+  try {
+    return navigator.vibrate(HAPTIC_PATTERNS[kind]) === true;
+  } catch {
+    return false;
+  }
 }

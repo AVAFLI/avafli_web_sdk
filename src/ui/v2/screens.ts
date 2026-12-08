@@ -34,7 +34,7 @@ import {
 } from './icons';
 import { LegalDoc, V2ExperienceController } from './controller';
 import { AvafliV2Strings, claimCodeResendLabel, claimCodeSubtitle } from './strings';
-import { haptic } from './haptics';
+import { attachTapHaptic, haptic } from './haptics';
 import {
   CLAIM_COUNTRY,
   PrizeClaimForm,
@@ -130,6 +130,7 @@ export function renderHeader(options: HeaderOptions): HTMLElement {
     left.appendChild(icon(chevronLeftIcon, 'wv2-ic'));
     (left.firstChild as HTMLElement).style.cssText = 'width:10px;height:16px';
     left.setAttribute('aria-label', 'Back');
+    attachTapHaptic(left);
     left.addEventListener('click', () => {
       haptic('tap');
       options.onBack?.();
@@ -137,6 +138,7 @@ export function renderHeader(options: HeaderOptions): HTMLElement {
   } else {
     left.appendChild(el('span', 'wv2-circle-btn-q', '?'));
     left.setAttribute('aria-label', 'How it works');
+    attachTapHaptic(left);
     left.addEventListener('click', () => {
       haptic('tap');
       options.onInfo();
@@ -159,6 +161,7 @@ export function renderHeader(options: HeaderOptions): HTMLElement {
   x.style.cssText = 'width:12px;height:12px';
   close.appendChild(x);
   close.setAttribute('aria-label', 'Close');
+  attachTapHaptic(close);
   close.addEventListener('click', () => {
     haptic('tap');
     options.onClose();
@@ -183,6 +186,7 @@ export function renderPill(
     btn.disabled = opts.disabled === true;
     if (opts.disabled) btn.classList.add('wv2-pill-dim');
   }
+  attachTapHaptic(btn);
   btn.addEventListener('click', () => {
     if (btn.disabled) return;
     haptic('tap'); // on the gesture, before the handler
@@ -219,6 +223,7 @@ export function renderLegalLinks(
     const rules = el('a', undefined, 'OFFICIAL RULES');
     rules.setAttribute('role', 'button');
     rules.href = c.rulesUrl || '#';
+    attachTapHaptic(rules);
     rules.addEventListener('click', (e) => {
       haptic('tap');
       e.preventDefault();
@@ -226,6 +231,7 @@ export function renderLegalLinks(
     });
     const privacy = el('a', undefined, 'PRIVACY POLICY');
     privacy.href = AVAFLI_CONSTANTS.PRIVACY_URL;
+    attachTapHaptic(privacy);
     privacy.addEventListener('click', (e) => {
       haptic('tap');
       e.preventDefault();
@@ -261,6 +267,7 @@ function renderLegalInlineLink(
   const link = el('a', 'wv2-inline-legal', label);
   link.setAttribute('role', 'button');
   link.href = (doc === 'rules' ? c.rulesUrl : AVAFLI_CONSTANTS.PRIVACY_URL) || '#';
+  attachTapHaptic(link);
   link.addEventListener('click', (e) => {
     haptic('tap');
     e.preventDefault();
@@ -297,6 +304,7 @@ export function renderLegalOverlay(c: V2ExperienceController): HTMLElement {
   x.style.cssText = 'width:12px;height:12px';
   close.appendChild(x);
   close.setAttribute('aria-label', 'Close');
+  attachTapHaptic(close);
   close.addEventListener('click', () => {
     haptic('tap');
     c.closeLegalOverlay();
@@ -461,6 +469,7 @@ function renderConsentRow(
   row.appendChild(box);
   row.appendChild(el('span', undefined, label));
 
+  attachTapHaptic(row);
   row.addEventListener('click', () => {
     haptic('select');
     checked = !checked;
@@ -737,6 +746,7 @@ export function renderVerifyChip(onTap: () => void): HTMLButtonElement {
   chip.appendChild(icon(mailIcon, 'wv2-verify-chip-ic'));
   chip.appendChild(el('span', 'wv2-verify-chip-text', AvafliV2Strings.verifyEmailChip));
   chip.setAttribute('aria-label', AvafliV2Strings.verifyEmailChip);
+  attachTapHaptic(chip);
   chip.addEventListener('click', () => {
     haptic('tap');
     onTap();
@@ -1540,6 +1550,7 @@ export function renderOptOutDialog(c: V2ExperienceController): HTMLElement {
     card.appendChild(confirm);
     const cancel = el('button', 'wv2-optout-cancel', AvafliV2Strings.optOutCancel);
     cancel.disabled = inFlight;
+    attachTapHaptic(cancel);
     cancel.addEventListener('click', () => {
       haptic('tap');
       c.cancelOptOut();
@@ -1573,6 +1584,7 @@ function renderClaimHeader(logoUrl: string | null | undefined, onClose: () => vo
   x.style.cssText = 'width:12px;height:12px';
   close.appendChild(x);
   close.setAttribute('aria-label', 'Close');
+  attachTapHaptic(close);
   close.addEventListener('click', () => {
     haptic('tap');
     onClose();
@@ -1733,6 +1745,7 @@ export function renderClaimSteps(
   chev.style.cssText = 'width:10px;height:16px';
   back.appendChild(chev);
   back.setAttribute('aria-label', 'Back');
+  attachTapHaptic(back);
   back.addEventListener('click', () => {
     haptic('tap');
     if (step > 1) go((step - 1) as ClaimFlowStep);
@@ -1752,6 +1765,7 @@ export function renderClaimSteps(
   x.style.cssText = 'width:12px;height:12px';
   close.appendChild(x);
   close.setAttribute('aria-label', 'Close');
+  attachTapHaptic(close);
   close.addEventListener('click', () => {
     haptic('tap');
     c.requestDismiss();
@@ -2166,6 +2180,7 @@ export function renderClaimSteps(
     badge.type = 'button';
     badge.appendChild(icon(cameraIcon, 'wv2-claim-badge-camera'));
     badge.setAttribute('aria-label', 'Take photo');
+    attachTapHaptic(badge);
     badge.addEventListener('click', () => {
       haptic('tap');
       cameraInput.click();
@@ -2195,6 +2210,7 @@ export function renderClaimSteps(
       btn.type = 'button';
       btn.appendChild(icon(iconSvg, 'wv2-photo-btn-ic'));
       btn.appendChild(el('span', undefined, title));
+      attachTapHaptic(btn);
       btn.addEventListener('click', () => {
         haptic('tap');
         onClick();
@@ -2253,6 +2269,7 @@ export function renderClaimSteps(
       box.classList.toggle('wv2-consent-on', form.authorizesLikeness);
       likenessRow.setAttribute('aria-pressed', String(form.authorizesLikeness));
     };
+    attachTapHaptic(likenessRow);
     likenessRow.addEventListener('click', () => {
       haptic('select');
       form.authorizesLikeness = !form.authorizesLikeness;
@@ -2286,6 +2303,7 @@ export function renderClaimSteps(
       // state; only a transport failure leaves us here — surface it inline.
       if (c.state.kind === 'winnerClaim' && c.winnerClaimStep.kind === 'form') {
         cta.textContent = 'SUBMIT PRIZE CLAIM';
+        attachTapHaptic(cta); // textContent emptied the pill, overlay included
         cta.disabled = !isClaimFormValid(form);
         cta.classList.toggle('wv2-pill-dim', cta.disabled);
         if (c.claimSubmitError) {
@@ -2494,6 +2512,7 @@ export function renderWinnerShare(
     btn.type = 'button';
     btn.appendChild(icon(glyph, 'wv2-social-glyph'));
     btn.setAttribute('aria-label', `Share on ${name}`);
+    attachTapHaptic(btn);
     btn.addEventListener('click', () => {
       haptic('tap');
       action();
@@ -2710,6 +2729,7 @@ export function renderWinnerModal(winner: GiveawayWinner, onDismiss: () => void)
   const close = el('button', 'wv2-modal-close');
   close.appendChild(icon(closeIcon, 'wv2-ic'));
   close.setAttribute('aria-label', 'Close');
+  attachTapHaptic(close);
   close.addEventListener('click', () => {
     haptic('tap');
     onDismiss();
@@ -2747,9 +2767,6 @@ interface CodeScreenConfig {
   onCodeInput?: (code: string) => void;
 }
 
-/** How long the "No code on the clipboard" note stays up. */
-const CODE_NOTE_MS = 2500;
-
 /**
  * The 6-digit code in a pasted / clipboard string, or null. "Your code is
  * 123456" and "123 456" / "123-456" all resolve; a longer run of digits (a
@@ -2780,6 +2797,7 @@ function setCodeCtaBusy(cta: HTMLButtonElement, busy: boolean): void {
     cta.removeAttribute('aria-busy');
   }
   cta.disabled = busy;
+  attachTapHaptic(cta); // textContent above emptied the pill, overlay included
 }
 
 /**
@@ -2821,7 +2839,7 @@ function renderCodeScreen(
   // 3.4.0: one busy state for the whole form. While the code is being checked
   // the pill shows its spinner next to CHECKING…, the field is read-only (not
   // disabled — screen readers keep it, and it keeps its value) and the resend
-  // and paste buttons are out of reach, so nothing on the screen invites a
+  // is out of reach, so nothing on the screen invites a
   // second tap. A resend in flight dims the pill and the resend the same way
   // but leaves the field editable.
   const checking = c.isVerifyingCode;
@@ -2841,7 +2859,10 @@ function renderCodeScreen(
   input.placeholder = '••••••';
   input.maxLength = 6;
   input.readOnly = checking;
-  if (cfg.initialCode) input.value = cfg.initialCode.replace(/\D/g, '').slice(0, 6);
+  // 3.4.4: the digits survive the re-render a check or a resend triggers —
+  // before, the field came back empty and six pasted digits looked ignored.
+  const initial = cfg.initialCode ?? c.codeDraft;
+  if (initial) input.value = initial.replace(/\D/g, '').slice(0, 6);
   field.appendChild(input);
   form.appendChild(field);
 
@@ -2851,54 +2872,12 @@ function renderCodeScreen(
     form.appendChild(err);
   }
 
-  // Short-lived note for the paste shortcut ("No code on the clipboard").
-  // Local to this render — it never writes the controller's codeError.
-  const note = el('div', 'wv2-code-note'); // styled with .wv2-code-error, separate class so the slot never masks it
-  note.setAttribute('role', 'status');
-  note.style.display = 'none';
-  form.appendChild(note);
-  let noteTimer: ReturnType<typeof setTimeout> | null = null;
-  const showNote = (text: string): void => {
-    note.textContent = text;
-    note.style.display = '';
-    if (noteTimer) clearTimeout(noteTimer);
-    noteTimer = setTimeout(() => {
-      noteTimer = null;
-      note.textContent = '';
-      note.style.display = 'none';
-    }, CODE_NOTE_MS);
-  };
-
-  // "Paste code" — only where the async clipboard read exists (Chrome,
-  // Safari 13.1+; iOS Safari shows its native Paste callout first, which the
-  // person taps). Firefox has no readText for pages, so no button there.
-  const canReadClipboard =
-    typeof navigator !== 'undefined' &&
-    typeof navigator.clipboard?.readText === 'function';
-  let paste: HTMLButtonElement | null = null;
-  if (canReadClipboard) {
-    paste = el('button', 'wv2-code-paste');
-    paste.type = 'button';
-    paste.textContent = AvafliV2Strings.codePaste;
-    paste.disabled = checking;
-    paste.addEventListener('click', () => {
-      haptic('tap');
-      if (input.readOnly) return;
-      void navigator.clipboard.readText().then(
-        (text) => {
-          const code = extractSixDigitCode(text);
-          if (!code) {
-            showNote(AvafliV2Strings.codePasteEmpty);
-            return;
-          }
-          input.value = code;
-          input.dispatchEvent(new Event('input'));
-        },
-        () => showNote(AvafliV2Strings.codePasteEmpty) // refused / no permission
-      );
-    });
-    form.appendChild(paste);
-  }
+  // No "Paste code" button (3.4.4): a page cannot see what is on the
+  // clipboard without reading it, and on iPhone that read is a second,
+  // system-drawn Paste prompt the person had to find and tap — skipped, it
+  // read as "No code on the clipboard". The native long-press Paste and the
+  // keyboard's one-time-code suggestion do the job; the paste handler below
+  // takes the digits out of whatever lands.
 
   const cta = el('button', 'wv2-pill');
   cta.type = 'button';
@@ -2921,13 +2900,15 @@ function renderCodeScreen(
   });
   input.addEventListener('input', () => {
     input.value = input.value.replace(/\D/g, '').slice(0, 6);
+    c.codeDraft = input.value || null;
     cfg.onCodeInput?.(input.value);
     if (input.value.length === 6) submit();   // auto-submit on the sixth digit
   });
-  // A pasted "123 456" / "123-456" would be cut to six CHARACTERS by
-  // maxLength before the digits were picked out — take the digits ourselves.
+  // A pasted "Your code is 123 456" would be cut to six CHARACTERS by
+  // maxLength before the digits were picked out — take the code ourselves.
   input.addEventListener('paste', (event) => {
-    const digits = (event.clipboardData?.getData('text') ?? '').replace(/\D/g, '').slice(0, 6);
+    const text = event.clipboardData?.getData('text') ?? '';
+    const digits = extractSixDigitCode(text) ?? text.replace(/\D/g, '').slice(0, 6);
     if (!digits) return;
     event.preventDefault();
     input.value = digits;
@@ -2947,6 +2928,7 @@ function renderCodeScreen(
   resend.appendChild(q);
   resend.appendChild(action);
   resend.disabled = checking || resending;
+  attachTapHaptic(resend);
   if (resending) resend.setAttribute('aria-busy', 'true');
   resend.addEventListener('click', () => {
     if (resend.disabled) return;
@@ -3054,6 +3036,7 @@ export function renderClaimCode(
   chev.style.cssText = 'width:10px;height:16px';
   back.appendChild(chev);
   back.setAttribute('aria-label', 'Back');
+  attachTapHaptic(back);
   back.addEventListener('click', () => {
     haptic('tap');
     c.winnerClaimCodeBack();
@@ -3092,7 +3075,6 @@ export function renderClaimCode(
   const cta = root.querySelector('.wv2-capture-form .wv2-pill') as HTMLButtonElement;
   const resend = root.querySelector('.wv2-code-resend') as HTMLButtonElement;
   const resendAction = root.querySelector('.wv2-code-resend-action') as HTMLElement;
-  const paste = root.querySelector('.wv2-code-paste') as HTMLButtonElement | null;
 
   // Small inline status for the send ("Sending your code…" / "Code sent" /
   // the failure + Retry), above the field; the check's message below it.
@@ -3127,6 +3109,7 @@ export function renderClaimCode(
       if (c.claimCodeSendRetryable) {
         const retry = el('button', 'wv2-code-retry', AvafliV2Strings.claimCodeRetry);
         retry.type = 'button';
+        attachTapHaptic(retry);
         retry.addEventListener('click', () => {
           haptic('tap');
           c.retryClaimCodeSend();
@@ -3149,12 +3132,11 @@ export function renderClaimCode(
     }
 
     // Same busy treatment as the adoption / verify variants (3.4.0): spinner
-    // + CHECKING…, read-only field, paste button out of reach.
+    // + CHECKING…, read-only field.
     const checking = c.isVerifyingClaimCode;
     setCodeCtaBusy(cta, checking);
     cta.disabled = checking || c.claimCodeVerified;
     input.readOnly = checking;
-    if (paste) paste.disabled = checking;
     syncResend();
   };
 

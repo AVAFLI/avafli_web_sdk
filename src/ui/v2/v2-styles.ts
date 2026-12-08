@@ -155,6 +155,12 @@ img { display: block; }
   white-space: nowrap; overflow: hidden;
   transition: filter 0.15s ease, opacity 0.15s ease;
 }
+/* 3.4.4 iPhone haptics: a transparent label over every tappable element holds
+   a hidden native switch; the real touch toggles it (one light tap) and the
+   click bubbles on to the element's own handler. Inert while disabled. */
+.wv2-haptic-trigger { position: absolute; inset: 0; touch-action: manipulation; -webkit-tap-highlight-color: transparent; cursor: inherit; }
+.wv2-haptic-trigger input { position: absolute; width: 1px; height: 1px; margin: 0; visibility: hidden; }
+:disabled > .wv2-haptic-trigger, [aria-disabled="true"] > .wv2-haptic-trigger { pointer-events: none; }
 .wv2-pill:not(:disabled):hover { filter: brightness(1.07); }
 .wv2-pill:not(:disabled):active { filter: brightness(0.93); }
 /* pointer-events: none lets a tap on a dimmed CTA reach its wrapper, which
@@ -239,14 +245,10 @@ img { display: block; }
 .wv2-code-resend:disabled:hover .wv2-code-resend-action { color: rgba(255,255,255,0.45); text-decoration: none; }
 /* 3.4.0: the busy code screen. The VERIFY pill keeps its label next to the
    spinner; the field is read-only (not disabled, so screen readers keep it)
-   and dims with the resend. The "Paste code" text button sits under the
-   resend and reads as a control the same way (underlined, blue). */
+   and dims with the resend. */
 .wv2-pill-busy { gap: 10px; opacity: 0.7; }
 .wv2-pill-busy .wv2-spinner { flex: none; }
 .wv2-code-input[readonly] { opacity: 0.6; }
-.wv2-code-paste { background: none; border: none; cursor: pointer; margin-top: 2px; padding: 4px 8px; font-size: 14px; font-family: inherit; font-weight: 700; color: #7fb0ff; text-decoration: underline; text-underline-offset: 3px; }
-.wv2-code-paste:hover { color: #a9c9ff; }
-.wv2-code-paste:disabled { cursor: default; color: rgba(255,255,255,0.45); text-decoration: none; }
 .wv2-code-status { font-size: 13px; line-height: 1.45; text-align: center; color: rgba(255,255,255,0.75); }
 .wv2-code-status.wv2-code-status-error { color: #ff6b63; }
 .wv2-code-retry { background: none; border: none; padding: 0; cursor: pointer; font: inherit; font-weight: 700; color: #7fb0ff; text-decoration: underline; text-underline-offset: 3px; }

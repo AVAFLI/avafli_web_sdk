@@ -1,14 +1,15 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  attachTapHaptic,
   HAPTIC_PATTERNS,
+  HAPTIC_TRIGGER_CLASS,
   haptic,
   hapticsEnabled,
   hapticsSupported,
-  resetHapticSwitchForTests,
   setHapticsEnabled,
-  SWITCH_FLIPS,
   switchHapticSupported,
+  tapOverlayWanted,
 } from '../src/ui/v2/haptics';
 import { V2ControllerDeps, V2ExperienceController } from '../src/ui/v2/controller';
 import { AvafliAPI } from '../src/network/api';
@@ -124,84 +125,88 @@ describe('options.haptics → controller dep', () => {
   });
 });
 
-describe('iOS fallback: hidden <input type="checkbox" switch> (3.4.3)', () => {
+describe('iPhone: tap overlay with a hidden native switch (3.4.4)', () => {
   const proto = HTMLInputElement.prototype as unknown as Record<string, unknown>;
 
-  function withSwitch(): void {
+  function withSwitch(touchPoints = 5): void {
     Object.defineProperty(proto, 'switch', { value: false, configurable: true, writable: true });
+    Object.defineProperty(nav, 'maxTouchPoints', { value: touchPoints, configurable: true });
   }
   function withoutSwitch(): void {
     delete proto['switch'];
+    Object.defineProperty(nav, 'maxTouchPoints', { value: 0, configurable: true });
   }
 
   afterEach(() => {
     withoutSwitch();
     withoutVibrate();
-    document.getElementById('avafli-haptic-switch')?.remove();
-    resetHapticSwitchForTests();
-    vi.useRealTimers();
   });
 
-  it('is unsupported when neither vibrate nor the switch attribute exists', () => {
+  it('wants no overlay without the switch attribute, with vibrate, on a mouse-only Safari, or with the gate shut', () => {
     withoutVibrate();
     withoutSwitch();
     expect(switchHapticSupported()).toBe(false);
     expect(hapticsSupported()).toBe(false);
-    expect(haptic('tap')).toBe(false);
-    expect(document.getElementById('avafli-haptic-switch')).toBeNull();
+    expect(tapOverlayWanted()).toBe(false);
+
+    withSwitch(0); // desktop Safari knows the attribute, has nothing to buzz
+    expect(switchHapticSupported()).toBe(true);
+    expect(tapOverlayWanted()).toBe(false);
+
+    withSwitch();
+    expect(tapOverlayWanted()).toBe(true);
+    withVibrate(); // Android: taps come from navigator.vibrate instead
+    expect(tapOverlayWanted()).toBe(false);
+    withoutVibrate();
+    setHapticsEnabled(false);
+    expect(tapOverlayWanted()).toBe(false);
   });
 
-  it('flips one hidden switch on the page for a tap', () => {
+  it('lays a label with a hidden switch over the element, once, and makes it a positioning context', () => {
     withoutVibrate();
     withSwitch();
-    expect(switchHapticSupported()).toBe(true);
-    expect(hapticsSupported()).toBe(true);
-
-    expect(haptic('tap')).toBe(true);
-    const input = document.getElementById('avafli-haptic-switch') as HTMLInputElement;
-    expect(input).not.toBeNull();
+    const btn = document.createElement('button');
+    document.body.appendChild(btn);
+    expect(attachTapHaptic(btn)).toBe(btn);
+    attachTapHaptic(btn);
+    const labels = btn.querySelectorAll(`:scope > .${HAPTIC_TRIGGER_CLASS}`);
+    expect(labels).toHaveLength(1);
+    const label = labels[0] as HTMLLabelElement;
+    expect(label.getAttribute('aria-hidden')).toBe('true');
+    const input = label.querySelector('input') as HTMLInputElement;
     expect(input.type).toBe('checkbox');
     expect(input.hasAttribute('switch')).toBe(true);
-    expect(input.getAttribute('aria-hidden')).toBe('true');
-    expect(input.style.display).not.toBe('none');
-    expect(input.checked).toBe(true);
-
-    haptic('select');
-    expect(input.checked).toBe(false);
-    expect(document.querySelectorAll('#avafli-haptic-switch')).toHaveLength(1);
+    expect(input.tabIndex).toBe(-1);
+    expect(btn.style.position).toBe('relative');
+    btn.remove();
   });
 
-  it('runs a short series of flips for the patterned kinds', () => {
-    vi.useFakeTimers();
+  it("a touch on the overlay reaches the element's own click listener exactly once", () => {
     withoutVibrate();
     withSwitch();
-    haptic('tap');
-    const input = document.getElementById('avafli-haptic-switch') as HTMLInputElement;
-    const click = vi.spyOn(input, 'click');
-
-    haptic('error');
-    expect(click).toHaveBeenCalledTimes(1);
-    vi.advanceTimersByTime(70);
-    expect(click).toHaveBeenCalledTimes(2);
-    vi.advanceTimersByTime(70);
-    expect(click).toHaveBeenCalledTimes(3);
-    vi.advanceTimersByTime(1000);
-    expect(click).toHaveBeenCalledTimes(SWITCH_FLIPS.error.count);
+    const btn = document.createElement('button');
+    document.body.appendChild(btn);
+    const onClick = vi.fn();
+    attachTapHaptic(btn);
+    btn.addEventListener('click', onClick);
+    const label = btn.querySelector(`.${HAPTIC_TRIGGER_CLASS}`) as HTMLLabelElement;
+    const input = label.querySelector('input') as HTMLInputElement;
+    // The person's tap lands on the label …
+    label.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    // … and the label's activation clicks the switch, which must not bubble.
+    input.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+    btn.remove();
   });
 
-  it('prefers navigator.vibrate when both exist', () => {
-    const vibrate = withVibrate();
-    withSwitch();
-    expect(haptic('tap')).toBe(true);
-    expect(vibrate).toHaveBeenCalledTimes(1);
-    expect(document.getElementById('avafli-haptic-switch')).toBeNull();
-  });
-
-  it('respects the publisher gate', () => {
+  it('is a no-op where the overlay is not wanted, and haptic() reports false on iPhone', () => {
     withoutVibrate();
     withSwitch();
     setHapticsEnabled(false);
-    expect(haptic('tap')).toBe(false);
-    expect(document.getElementById('avafli-haptic-switch')).toBeNull();
+    const btn = document.createElement('button');
+    attachTapHaptic(btn);
+    expect(btn.querySelector(`.${HAPTIC_TRIGGER_CLASS}`)).toBeNull();
+    setHapticsEnabled(true);
+    expect(haptic('tap')).toBe(false); // nothing to call from script on iOS
   });
 });
