@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.4.1 (2026-12-08)
+
+### Fixed
+
+- **Winner splash prize line.** "You've won:" is followed by the prize named as a thing — "A Trip to Italy", "An iPhone 16", "15,000 GEMS", "$1,000.00 CASH PRIZE" — instead of the Day-1 strip's "Win 15,000 GEMS". The share line reads "I just won a $500 Amazon Gift Card in …" the same way (cash: "$1,000.00 in cash"). A leading "Win" typed into the prize description is dropped everywhere it is shown.
+
 ## 3.4.0 (2026-12-08)
 
 ### Added

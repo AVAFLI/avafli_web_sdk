@@ -155,10 +155,46 @@ export function prizeArticle(description: string, uppercase: boolean): string {
   return uppercase ? article.toUpperCase() : article;
 }
 
+/**
+ * The prize's name on its own: the trimmed description with a leading
+ * "Win " dropped, so a publisher who typed "Win a trip to Italy" never
+ * renders "Win Win a trip…" or "You've won: Win a trip…".
+ */
+export function prizeName(description: string): string {
+  return description.trim().replace(/^win\s+/i, '');
+}
+
 /** "Win a PlayStation 5" / "Win an iPhone" / "Win 5,000 Gems". */
 export function winPrizeText(description: string): string {
-  const article = prizeArticle(description, false);
-  return article ? `Win ${article} ${description}` : `Win ${description}`;
+  const name = prizeName(description);
+  const article = prizeArticle(name, false);
+  return article ? `Win ${article} ${name}` : `Win ${name}`;
+}
+
+/**
+ * What follows "You've won:" on the winner splash — the prize named as a
+ * thing, not as a call to action: "A Trip to Italy", "An iPhone 16",
+ * "A $500 Amazon Gift Card", "15,000 GEMS"; cash keeps the
+ * "$1,000.00 CASH PRIZE" lockup.
+ */
+export function wonHeadline(description: string, value: number): string {
+  if (isCashPrize(description)) return `$${formatInt(value)}.00 CASH PRIZE`;
+  const name = prizeName(description);
+  const article = prizeArticle(name, false);
+  return article ? `${article.charAt(0).toUpperCase()}${article.slice(1)} ${name}` : name;
+}
+
+/**
+ * The share line's object — "I just won {this} in {app}!": "a $500 Amazon
+ * Gift Card", "an iPhone 16", "15,000 GEMS"; cash → "$1,000.00 in cash".
+ * A name that already opens with A/An/The has that word lowercased.
+ */
+export function wonShareText(description: string, value: number): string {
+  if (isCashPrize(description)) return `$${formatInt(value)}.00 in cash`;
+  const name = prizeName(description);
+  const article = prizeArticle(name, false);
+  if (article) return `${article} ${name}`;
+  return name.replace(/^(a|an|the)\b/i, (w) => w.toLowerCase());
 }
 
 /** Cash prizes render the right-aligned "WIN $1,000 / CASH PRIZE" lockup. */

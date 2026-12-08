@@ -57,6 +57,8 @@ import {
   winPrizeText,
   showsValueLine,
   stripHeadline,
+  wonHeadline,
+  wonShareText,
 } from './v2-theme';
 
 /**
@@ -1622,7 +1624,7 @@ export function renderWinnerSplash(
   const claimStrip = el(
     'div',
     'wv2-claim-strip',
-    stripHeadline(claim.prizeDescription, Math.round(claim.prizeValue))
+    wonHeadline(claim.prizeDescription, Math.round(claim.prizeValue))
   );
   // 3.3.0: for a shared giveaway the sponsor line rides under the headline.
   // The claim block is the primary source — the draw clears the publisher's
@@ -2418,7 +2420,7 @@ export function renderWinnerShare(
 
   /** "I just won {prize} in {appName}!" — appName is the host page's title. */
   const shareLine = (): string => {
-    const prize = stripHeadline(claim.prizeDescription, Math.round(claim.prizeValue));
+    const prize = wonShareText(claim.prizeDescription, Math.round(claim.prizeValue));
     const appName = document.title.trim();
     return appName ? `I just won ${prize} in ${appName}!` : `I just won ${prize}!`;
   };
