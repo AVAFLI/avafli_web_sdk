@@ -187,6 +187,13 @@ export interface Giveaway {
    */
   prizeImageUrl?: string;
   /**
+   * 3.3.8: the prize art already carries the prize text, so the prize card
+   * drops the headline band under it. Server sends it only alongside
+   * prizeImageUrl and only for publisher-scoped giveaways; the SDK still
+   * keeps the band whenever a sponsor line has to be shown.
+   */
+  hidePrizeHeadline?: boolean;
+  /**
    * "daily" (default) = consecutive-day streak that resets on a miss.
    * "visit" = visit-count streak for low-frequency sites; never resets
    * ("VISIT N" + "Come back again" copy).
@@ -905,7 +912,7 @@ export interface PresentationOptions {
 // ─── Constants ───
 
 export const AVAFLI_CONSTANTS = {
-  SDK_VERSION: '3.3.7',
+  SDK_VERSION: '3.3.8',
   PLATFORM_OS: 'Web',
   /**
    * Canonical Avafli privacy policy. 2.9.3: every "Privacy Policy" link used to

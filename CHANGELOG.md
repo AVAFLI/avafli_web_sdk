@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.3.8
+
+### Added
+
+- **`hidePrizeHeadline` on the giveaway.** When the admin marks a giveaway's prize art as already carrying the prize text, the prize card drops the headline band under the image (the "Win X / $Y value" lockup). The stats strip stays. The band is kept whenever a sponsor-of-record line has to be shown, so the shared giveaway is unaffected. No API change for publishers.
+
 ## 3.3.7
 
 ### Changed

@@ -1002,7 +1002,15 @@ function renderPrizeCard(c: V2ExperienceController, preReveal = false): HTMLElem
   // headline in a band below it, nothing overlaid (a 3:1 banner fits exactly).
   // The bundled default art keeps the full-bleed overlay design.
   const hasArt = !!giveaway?.prizeImageUrl;
-  const card = el('div', hasArt ? 'wv2-prize-card wv2-prize-card-art' : 'wv2-prize-card');
+  // 3.3.8: art that already says what the prize is can drop the headline
+  // band — but never when a sponsor-of-record line has to ride in it.
+  const hasSponsorLine = typeof giveaway?.sponsorDisclosure === 'string' && giveaway.sponsorDisclosure.trim() !== '';
+  const hideHeadline = hasArt && giveaway?.hidePrizeHeadline === true && !hasSponsorLine;
+  const card = el('div', [
+    'wv2-prize-card',
+    hasArt ? 'wv2-prize-card-art' : '',
+    hideHeadline ? 'wv2-prize-card-noheadline' : '',
+  ].filter(Boolean).join(' '));
 
   // Full-bleed hero art.
   card.appendChild(renderPrizeHero(giveaway?.prizeImageUrl));
@@ -1027,6 +1035,8 @@ function renderPrizeCard(c: V2ExperienceController, preReveal = false): HTMLElem
   entriesStat.appendChild(entriesCol);
   strip.appendChild(entriesStat);
   card.appendChild(strip);
+
+  if (hideHeadline) return card;
 
   // Prize headline over the bottom black→transparent scrim.
   const headline = el('div', 'wv2-prize-headline');

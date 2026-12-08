@@ -352,6 +352,8 @@ button.wv2-dash-notice { cursor: pointer; }
 .wv2-prize-card-art .wv2-stats-strip { position: relative; order: 0; flex: none; }
 .wv2-prize-card-art .wv2-prize-hero { position: relative; inset: auto; order: 1; height: auto; aspect-ratio: 3 / 1; display: block; }
 .wv2-prize-card-art .wv2-prize-headline { position: relative; order: 2; padding: 8px 14px 10px; background: #000; }
+/* 3.3.8: no headline band — the art is the last thing in the card. */
+.wv2-prize-card-noheadline .wv2-prize-hero { order: 1; }
 .wv2-stats-strip { position: absolute; top: 0; left: 0; right: 0; display: flex; height: 46px; background: #000; }
 .wv2-stat { flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; }
 .wv2-stat .wv2-ic-flame { width: 18px; height: 22px; color: var(--wv2-accent); flex: none; }
