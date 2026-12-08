@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.4.2 (2026-12-08)
+
+### Fixed
+
+- **Winner splash.** A prize name that already opens with its own article ("a trip to Italy") is capitalised after "You've won:" — "A trip to Italy". Web only; the native SDKs do this at 3.4.1.
+
 ## 3.4.1 (2026-12-08)
 
 ### Fixed

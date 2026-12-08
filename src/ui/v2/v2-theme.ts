@@ -181,7 +181,10 @@ export function wonHeadline(description: string, value: number): string {
   if (isCashPrize(description)) return `$${formatInt(value)}.00 CASH PRIZE`;
   const name = prizeName(description);
   const article = prizeArticle(name, false);
-  return article ? `${article.charAt(0).toUpperCase()}${article.slice(1)} ${name}` : name;
+  if (article) return `${article.charAt(0).toUpperCase()}${article.slice(1)} ${name}`;
+  // A name that carries its own article ("a trip to Italy") opens the line, so
+  // that word is capitalised; a count ("15,000 GEMS") keeps its casing.
+  return name.replace(/^(a|an|the)\b/i, (w) => w.charAt(0).toUpperCase() + w.slice(1));
 }
 
 /**

@@ -10,11 +10,11 @@ describe('winner splash prize line ("You’ve won:")', () => {
   });
   it('keeps a name that already carries its article', () => {
     expect(wonHeadline('A Trip to Italy', 5000)).toBe('A Trip to Italy');
-    expect(wonHeadline('an iPad', 500)).toBe('an iPad');
+    expect(wonHeadline('an iPad', 500)).toBe('An iPad');
   });
   it('drops a leading "Win" a publisher typed into the description', () => {
     expect(prizeName('Win a Trip to Italy')).toBe('a Trip to Italy');
-    expect(wonHeadline('Win a Trip to Italy', 5000)).toBe('a Trip to Italy');
+    expect(wonHeadline('Win a Trip to Italy', 5000)).toBe('A Trip to Italy');
     expect(wonHeadline('WIN 15,000 GEMS', 100)).toBe('15,000 GEMS');
     expect(winPrizeText('Win a Trip')).toBe('Win a Trip');
     expect(winPrizeText('Win Trip')).toBe('Win a Trip');
