@@ -232,6 +232,12 @@ export class AvafliV2Experience {
     this.applyAccent(this.overlay);
     const logoUrl = this.controller.sdkConfig?.branding?.logoUrl;
 
+    // 3.3.11: the drawer is content-sized on phones, so two screens are two
+    // heights. Pin the outgoing height, swap, then transition to the new one
+    // so the drawer glides instead of snapping (see .wv2-sheet-resizing).
+    const sheet = this.sheet;
+    const prevHeight = this.overlay.classList.contains('wv2-open') ? sheet.getBoundingClientRect().height : 0;
+
     this.sheet.innerHTML = '';
     this.modalHost.innerHTML = '';
     this.winnerOpen = false;
@@ -308,6 +314,38 @@ export class AvafliV2Experience {
     // rule, selected via .wv2-sheet:has(.wv2-claim-flow) on modern engines and
     // via this class everywhere else.
     this.sheet.classList.toggle('wv2-claim-open', !!this.sheet.querySelector('.wv2-claim-flow'));
+    this.sheet.classList.toggle('wv2-legal-open', !!c.legalOverlay);
+
+    this.animateSheetHeight(sheet, prevHeight);
+  }
+
+  /**
+   * Glide the drawer from `prevHeight` to the height the new screen wants.
+   * Only on phones (the drawer; the desktop card has its own fixed floor and
+   * rarely changes) and only when the height actually differs. The pin is an
+   * inline height, cleared on transitionend so the keyboard inset and later
+   * content changes go back to driving the auto height.
+   */
+  private animateSheetHeight(sheet: HTMLElement, prevHeight: number): void {
+    if (!prevHeight || !window.matchMedia('(max-width: 767px)').matches) return;
+    if (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    sheet.style.height = '';
+    sheet.classList.remove('wv2-sheet-resizing');
+    const nextHeight = sheet.getBoundingClientRect().height;
+    if (!nextHeight || Math.abs(nextHeight - prevHeight) < 1) return;
+    sheet.style.height = `${prevHeight}px`;
+    void sheet.offsetHeight; // commit the pinned start height
+    sheet.classList.add('wv2-sheet-resizing');
+    const done = (e?: TransitionEvent) => {
+      if (e && e.propertyName !== 'height') return;
+      sheet.removeEventListener('transitionend', done);
+      sheet.classList.remove('wv2-sheet-resizing');
+      sheet.style.height = '';
+    };
+    sheet.addEventListener('transitionend', done);
+    sheet.style.height = `${nextHeight}px`;
+    // Safety: never leave a stale pin if transitionend is swallowed.
+    window.setTimeout(() => done(), 450);
   }
 
   private openWinnerModal(): void {

@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.3.11
+
+### Changed
+
+- **One drawer height rule on phones.** Every screen now sizes the drawer to its content, capped at the viewport, the way the desktop card always has: the loading skeleton, the email form, the check-your-email code screen, the dashboard, how-it-works and the status screens. 3.3.5, 3.3.9 and 3.3.10 had moved screens over one at a time, and the code screen was still a full-height drawer with a void under "Send a new code". The legal links sit under the form on the code screen now too. The stepped claim form and the in-experience legal page keep their fixed height (sliding pages and a full-surface iframe need one).
+- **The drawer glides between heights.** Moving from one screen to another animates the height instead of snapping; off under prefers-reduced-motion.
+
 ## 3.3.10
 
 ### Changed

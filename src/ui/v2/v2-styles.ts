@@ -270,10 +270,6 @@ img { display: block; }
    space — the auto margin resolves to 0, the stack's own 18px gap keeps a
    minimum breathing room, and the screen simply scrolls. */
 .wv2-capture-legal { display: flex; flex-direction: column; gap: 3px; padding-bottom: 24px; margin-top: auto; }
-/* 3.3.10: content-sized drawer on phones — the legal block sits a fixed 6px
-   under the CTA (the stack's 18px gap + this) instead of being pushed to the
-   bottom of a fixed-height drawer. */
-@media (max-width: 767px) { .wv2-capture-legal { margin-top: 6px; } }
 .wv2-capture-disclaimer {
   font-size: 12px; color: ${c.textTertiary}; text-align: center;
   padding: 0 30px; margin-bottom: 3px;
@@ -545,35 +541,45 @@ button.wv2-dash-notice { cursor: pointer; }
 .wv2-dash-body { padding-bottom: 6px; }
 .wv2-dash-footer .wv2-pill-wrap { padding: 0 30px; }
 
-/* 3.3.5 — the DASHBOARD drawer is content-sized on phones: exactly as tall as
-   header + prize card + rail + come-back strip + pinned footer, capped at the
-   viewport. A tall phone gets a shorter drawer with no void above GOT IT; a
-   short one gets the cap, the body scrolls and GOT IT stays pinned. Other
-   screens (capture, claim flow) keep the fixed drawer height they are
-   designed around. :has() — Safari 15.4+/Chrome 105+; older browsers fall
-   back to the fixed height above. */
+/* 3.3.11 — ONE sizing rule for every screen on phones, the rule the desktop
+   card has always used: the drawer is exactly as tall as its content, capped
+   at the viewport, and the body scrolls under the cap. Dashboard (3.3.5),
+   how-it-works (3.3.9) and the email form (3.3.10) got there one at a time;
+   the code screen, the status screens and the loading skeleton still took
+   the full fixed height, so the drawer changed height from screen to screen
+   and the code screen opened with a void under "Send a new code". Height
+   changes between screens are animated by root.ts (wv2-sheet-resizing).
+   EXCEPTIONS keep the fixed height they are designed around: the stepped
+   claim form (absolutely-positioned sliding pages need a definite height)
+   and the in-experience legal page (a full-surface iframe). :has() — Safari
+   15.4+/Chrome 105+; older browsers fall back to the fixed height above. */
 @media (max-width: 767px) {
-  .wv2-sheet:has(.wv2-dash-footer), .wv2-sheet:has(.wv2-hiw), .wv2-sheet:has(.wv2-capture-stack) {
+  .wv2-sheet {
     height: auto;
     max-height: calc(100vh - 24px);
     max-height: calc(100dvh - 24px);
     display: flex; flex-direction: column;
   }
-  .wv2-sheet:has(.wv2-dash-footer) > .wv2-screen,
-  .wv2-sheet:has(.wv2-hiw) > .wv2-screen,
-  .wv2-sheet:has(.wv2-capture-stack) > .wv2-screen { height: auto; flex: 1 1 auto; min-height: 0; }
-  /* 3.3.10: the email-capture screen is content-sized too (header, titles,
-     prize strip, form, CTA, legal), so the drawer is as tall as the form and
-     no void opens between the button and the legal text. The keyboard inset
-     (--wv2-kb, padded into .wv2-scroll) grows the drawer towards the cap while
-     a field is focused, and the focused field is scrolled clear of the
-     keyboard as before; closing the keyboard shrinks it back. */
+  .wv2-sheet > .wv2-screen { height: auto; flex: 1 1 auto; min-height: 0; }
+  .wv2-sheet:has(.wv2-claim-flow), .wv2-sheet.wv2-claim-open,
+  .wv2-sheet:has(.wv2-legal-overlay), .wv2-sheet.wv2-legal-open {
+    height: calc(100vh - 24px);
+    height: calc(100dvh - 24px);
+  }
+  /* The centred status screens (nothing to show / region / session) have
+     little content; a floor keeps them a credible drawer, not a strip. */
+  .wv2-sheet > .wv2-screen:has(.wv2-center-state) { min-height: 300px; }
+  /* Height change between two screens: root.ts pins the old height, swaps
+     the screen, then transitions to the new one and clears the pin. */
+  .wv2-sheet.wv2-sheet-resizing { transition: transform 0.45s cubic-bezier(0.32, 0.72, 0.28, 1), height 0.32s cubic-bezier(0.2, 0.8, 0.3, 1); }
   /* The dashboard has no text field, so a stale keyboard inset must never pad it. */
   .wv2-sheet:has(.wv2-dash-footer) .wv2-scroll { padding-bottom: var(--wv2-kb, 0px); }
-  /* 3.3.9: how-it-works is content-sized the same way (header + strip + three
-     items + tagline + CTA), so it is the dashboard's height, not always
-     full-tall; a short phone hits the cap and the body scrolls. */
   .wv2-sheet:has(.wv2-hiw) .wv2-scroll { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  /* Legal blocks sit under their form instead of at the bottom of a
+     fixed-height drawer (margin-top:auto resolves to 0 in a content-sized
+     stack anyway; the explicit value keeps the spacing deliberate). */
+  .wv2-capture-legal { margin-top: 6px; }
+  .wv2-code-legal { margin-top: 6px; }
 }
 
 /* 3.3.4 — compact dashboard on short phone viewports (iPhone with Safari's
@@ -583,8 +589,9 @@ button.wv2-dash-notice { cursor: pointer; }
    band, tiles, strip, footer — so the whole dashboard fits without scrolling
    on a 675px viewport. Taller viewports keep the regular metrics. */
 @media (max-width: 767px) and (max-height: 860px) {
-  .wv2-sheet { height: calc(100vh - 12px); height: calc(100dvh - 12px); }
-  .wv2-sheet:has(.wv2-dash-footer) { height: auto; max-height: calc(100vh - 12px); max-height: calc(100dvh - 12px); }
+  .wv2-sheet { max-height: calc(100vh - 12px); max-height: calc(100dvh - 12px); }
+  .wv2-sheet:has(.wv2-claim-flow), .wv2-sheet.wv2-claim-open,
+  .wv2-sheet:has(.wv2-legal-overlay), .wv2-sheet.wv2-legal-open { height: calc(100vh - 12px); height: calc(100dvh - 12px); }
   .wv2-grabber { margin-top: 10px; }
   .wv2-dash-stack { gap: 8px; padding-top: 8px; }
   .wv2-header-logo { height: 44px; }
