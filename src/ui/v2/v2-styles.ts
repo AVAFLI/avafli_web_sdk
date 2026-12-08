@@ -579,6 +579,8 @@ button.wv2-dash-notice { cursor: pointer; }
   .wv2-stats-strip { height: 40px; }
   .wv2-prize-card-art .wv2-prize-hero { aspect-ratio: auto; height: 100px; object-fit: cover; }
   .wv2-prize-card-art .wv2-prize-headline { padding: 5px 14px 7px; }
+  /* 3.3.8: with the headline band gone the card has the height to spare, so the art stays whole at 3:1 on short phones too. */
+  .wv2-prize-card-noheadline .wv2-prize-hero { aspect-ratio: 3 / 1; height: auto; object-fit: contain; }
   .wv2-ph-prize-title { font-size: 24px; }
   .wv2-ph-prize-value { font-size: 14px; }
   .wv2-pointer { padding-bottom: 5px; }
