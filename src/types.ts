@@ -17,6 +17,16 @@ export interface AvafliOptions {
    * its own default).
    */
   debug?: boolean;
+  /**
+   * Haptic feedback in the drawer (3.4.0). Default `true`: a short buzz on
+   * buttons, text links and the header's icon buttons, a lighter one on
+   * checkbox toggles, a two-beat pattern when an email or code is accepted,
+   * a heavier one on a wrong code or failed submit, and a longer pattern on
+   * the daily-claim celebration. Uses `navigator.vibrate`, which only
+   * Android browsers implement — on iOS Safari and on desktop the SDK does
+   * nothing, and nothing else changes. Set `false` to turn it off everywhere.
+   */
+  haptics?: boolean;
   /** Enable streak reminder push notifications */
   enablePushReminders?: boolean;
   /** Age gate minimum age */
@@ -912,7 +922,7 @@ export interface PresentationOptions {
 // ─── Constants ───
 
 export const AVAFLI_CONSTANTS = {
-  SDK_VERSION: '3.3.11',
+  SDK_VERSION: '3.4.0',
   PLATFORM_OS: 'Web',
   /**
    * Canonical Avafli privacy policy. 2.9.3: every "Privacy Policy" link used to

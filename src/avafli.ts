@@ -983,6 +983,8 @@ export class Avafli {
       api: this.api,
       storage: this.storage,
       bundleId: this.config.bundleId,
+      // 3.4.0: `options.haptics` — default on; only Android can act on it.
+      haptics: this.config.options?.haptics !== false,
       submitEmailAndAdopt: (request) =>
         Avafli.submitEmailAndAdopt({ ...request, publisherUserId: this.resolvedUser.id }),
       verifyAdoptionCode: async (request) => {

@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.4.0 (2026-12-08)
+
+### Added
+
+- **Haptic feedback.** The drawer now buzzes briefly on buttons, text links and the header icons, more lightly on the consent checkboxes, with a two-beat pattern when an email or a code is accepted or a prize claim is recorded, a heavier one on a wrong code or a failed submit, and a longer pattern on the daily-claim celebration. It uses `navigator.vibrate`, so it only does anything in Android browsers; iOS Safari and desktop browsers do not expose it and the drawer behaves as before there. New option `options.haptics` (default `true`) turns it off.
+- **"Paste code" on the code screen.** A text button under the 6-digit field reads the clipboard and fills the code from text like "Your code is 123 456". Shown only in browsers with the async clipboard read (Chrome, Safari; iOS Safari shows its own Paste prompt first). When the clipboard has no 6-digit code, or the read is refused, a short note says so and nothing else changes.
+
+### Changed
+
+- **Code screen while a code is being checked.** VERIFY shows its spinner next to CHECKING…, the field is read-only, and "Send a new code" and "Paste code" are dimmed and disabled, so nothing on the screen looks tappable twice. A resend in flight dims VERIFY and the resend the same way. The field adds `pattern="[0-9]*"` and `enterkeyhint="done"` so iOS offers the code from Mail above a digits-only keyboard; focus is not pulled to the field during the busy frame, and after a wrong code the digits are selected so the next ones typed replace them. The same treatment applies to the winner claim's code step.
+
 ## 3.3.11
 
 ### Changed

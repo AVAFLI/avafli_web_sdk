@@ -34,6 +34,7 @@ import {
 } from './icons';
 import { LegalDoc, V2ExperienceController } from './controller';
 import { AvafliV2Strings, claimCodeResendLabel, claimCodeSubtitle } from './strings';
+import { haptic } from './haptics';
 import {
   CLAIM_COUNTRY,
   PrizeClaimForm,
@@ -127,11 +128,17 @@ export function renderHeader(options: HeaderOptions): HTMLElement {
     left.appendChild(icon(chevronLeftIcon, 'wv2-ic'));
     (left.firstChild as HTMLElement).style.cssText = 'width:10px;height:16px';
     left.setAttribute('aria-label', 'Back');
-    left.addEventListener('click', () => options.onBack?.());
+    left.addEventListener('click', () => {
+      haptic('tap');
+      options.onBack?.();
+    });
   } else {
     left.appendChild(el('span', 'wv2-circle-btn-q', '?'));
     left.setAttribute('aria-label', 'How it works');
-    left.addEventListener('click', () => options.onInfo());
+    left.addEventListener('click', () => {
+      haptic('tap');
+      options.onInfo();
+    });
   }
   header.appendChild(left);
 
@@ -150,7 +157,10 @@ export function renderHeader(options: HeaderOptions): HTMLElement {
   x.style.cssText = 'width:12px;height:12px';
   close.appendChild(x);
   close.setAttribute('aria-label', 'Close');
-  close.addEventListener('click', () => options.onClose());
+  close.addEventListener('click', () => {
+    haptic('tap');
+    options.onClose();
+  });
   header.appendChild(close);
 
   return header;
@@ -172,7 +182,9 @@ export function renderPill(
     if (opts.disabled) btn.classList.add('wv2-pill-dim');
   }
   btn.addEventListener('click', () => {
-    if (!btn.disabled) onClick();
+    if (btn.disabled) return;
+    haptic('tap'); // on the gesture, before the handler
+    onClick();
   });
   return btn;
 }
@@ -206,12 +218,14 @@ export function renderLegalLinks(
     rules.setAttribute('role', 'button');
     rules.href = c.rulesUrl || '#';
     rules.addEventListener('click', (e) => {
+      haptic('tap');
       e.preventDefault();
       c.showLegalOverlay('rules');
     });
     const privacy = el('a', undefined, 'PRIVACY POLICY');
     privacy.href = AVAFLI_CONSTANTS.PRIVACY_URL;
     privacy.addEventListener('click', (e) => {
+      haptic('tap');
       e.preventDefault();
       c.showLegalOverlay('privacy');
     });
@@ -246,6 +260,7 @@ function renderLegalInlineLink(
   link.setAttribute('role', 'button');
   link.href = (doc === 'rules' ? c.rulesUrl : AVAFLI_CONSTANTS.PRIVACY_URL) || '#';
   link.addEventListener('click', (e) => {
+    haptic('tap');
     e.preventDefault();
     c.showLegalOverlay(doc);
   });
@@ -280,7 +295,10 @@ export function renderLegalOverlay(c: V2ExperienceController): HTMLElement {
   x.style.cssText = 'width:12px;height:12px';
   close.appendChild(x);
   close.setAttribute('aria-label', 'Close');
-  close.addEventListener('click', () => c.closeLegalOverlay());
+  close.addEventListener('click', () => {
+    haptic('tap');
+    c.closeLegalOverlay();
+  });
   header.appendChild(close);
   layer.appendChild(header);
 
@@ -442,6 +460,7 @@ function renderConsentRow(
   row.appendChild(el('span', undefined, label));
 
   row.addEventListener('click', () => {
+    haptic('select');
     checked = !checked;
     box.innerHTML = checked ? checkSquareIcon : squareIcon;
     row.setAttribute('aria-checked', String(checked));
@@ -716,7 +735,10 @@ export function renderVerifyChip(onTap: () => void): HTMLButtonElement {
   chip.appendChild(icon(mailIcon, 'wv2-verify-chip-ic'));
   chip.appendChild(el('span', 'wv2-verify-chip-text', AvafliV2Strings.verifyEmailChip));
   chip.setAttribute('aria-label', AvafliV2Strings.verifyEmailChip);
-  chip.addEventListener('click', onTap);
+  chip.addEventListener('click', () => {
+    haptic('tap');
+    onTap();
+  });
   return chip;
 }
 
@@ -840,6 +862,7 @@ export function renderDashboard(
   const doReveal = (): void => {
     if (!c.pendingRevealGrant || c.claimRevealed) return;
     c.revealClaim();
+    haptic('celebrate');
 
     const tile = screen.querySelector('.wv2-tile.wv2-ready');
     if (tile) {
@@ -1515,7 +1538,10 @@ export function renderOptOutDialog(c: V2ExperienceController): HTMLElement {
     card.appendChild(confirm);
     const cancel = el('button', 'wv2-optout-cancel', AvafliV2Strings.optOutCancel);
     cancel.disabled = inFlight;
-    cancel.addEventListener('click', () => c.cancelOptOut());
+    cancel.addEventListener('click', () => {
+      haptic('tap');
+      c.cancelOptOut();
+    });
     card.appendChild(cancel);
   }
   layer.appendChild(card);
@@ -1545,7 +1571,10 @@ function renderClaimHeader(logoUrl: string | null | undefined, onClose: () => vo
   x.style.cssText = 'width:12px;height:12px';
   close.appendChild(x);
   close.setAttribute('aria-label', 'Close');
-  close.addEventListener('click', onClose);
+  close.addEventListener('click', () => {
+    haptic('tap');
+    onClose();
+  });
   header.appendChild(close);
 
   return header;
@@ -1703,6 +1732,7 @@ export function renderClaimSteps(
   back.appendChild(chev);
   back.setAttribute('aria-label', 'Back');
   back.addEventListener('click', () => {
+    haptic('tap');
     if (step > 1) go((step - 1) as ClaimFlowStep);
   });
   header.appendChild(back);
@@ -1720,7 +1750,10 @@ export function renderClaimSteps(
   x.style.cssText = 'width:12px;height:12px';
   close.appendChild(x);
   close.setAttribute('aria-label', 'Close');
-  close.addEventListener('click', () => c.requestDismiss());
+  close.addEventListener('click', () => {
+    haptic('tap');
+    c.requestDismiss();
+  });
   header.appendChild(close);
   flow.appendChild(header);
 
@@ -2131,7 +2164,10 @@ export function renderClaimSteps(
     badge.type = 'button';
     badge.appendChild(icon(cameraIcon, 'wv2-claim-badge-camera'));
     badge.setAttribute('aria-label', 'Take photo');
-    badge.addEventListener('click', () => cameraInput.click());
+    badge.addEventListener('click', () => {
+      haptic('tap');
+      cameraInput.click();
+    });
     avatar.appendChild(badge);
     content.appendChild(avatar);
     syncAvatar();
@@ -2157,7 +2193,10 @@ export function renderClaimSteps(
       btn.type = 'button';
       btn.appendChild(icon(iconSvg, 'wv2-photo-btn-ic'));
       btn.appendChild(el('span', undefined, title));
-      btn.addEventListener('click', onClick);
+      btn.addEventListener('click', () => {
+        haptic('tap');
+        onClick();
+      });
       return btn;
     };
     buttons.appendChild(photoButton(uploadIcon, 'UPLOAD PHOTO', () => libraryInput.click()));
@@ -2213,6 +2252,7 @@ export function renderClaimSteps(
       likenessRow.setAttribute('aria-pressed', String(form.authorizesLikeness));
     };
     likenessRow.addEventListener('click', () => {
+      haptic('select');
       form.authorizesLikeness = !form.authorizesLikeness;
       syncLikeness();
     });
@@ -2452,7 +2492,10 @@ export function renderWinnerShare(
     btn.type = 'button';
     btn.appendChild(icon(glyph, 'wv2-social-glyph'));
     btn.setAttribute('aria-label', `Share on ${name}`);
-    btn.addEventListener('click', action);
+    btn.addEventListener('click', () => {
+      haptic('tap');
+      action();
+    });
     socialRow.appendChild(btn);
   }
   social.appendChild(socialRow);
@@ -2665,7 +2708,10 @@ export function renderWinnerModal(winner: GiveawayWinner, onDismiss: () => void)
   const close = el('button', 'wv2-modal-close');
   close.appendChild(icon(closeIcon, 'wv2-ic'));
   close.setAttribute('aria-label', 'Close');
-  close.addEventListener('click', onDismiss);
+  close.addEventListener('click', () => {
+    haptic('tap');
+    onDismiss();
+  });
   card.appendChild(close);
 
   layer.appendChild(card);
@@ -2697,6 +2743,41 @@ interface CodeScreenConfig {
   initialCode?: string;
   /** Called with the field's digits on every edit (3.2.0, claim step). */
   onCodeInput?: (code: string) => void;
+}
+
+/** How long the "No code on the clipboard" note stays up. */
+const CODE_NOTE_MS = 2500;
+
+/**
+ * The 6-digit code in a pasted / clipboard string, or null. "Your code is
+ * 123456" and "123 456" / "123-456" all resolve; a longer run of digits (a
+ * phone number) does not. Exported for tests.
+ */
+export function extractSixDigitCode(text: string): string | null {
+  const run = /\d{6}/.exec(text);
+  if (run) return run[0];
+  const digits = text.replace(/\D/g, '');
+  return digits.length === 6 ? digits : null;
+}
+
+/**
+ * The code screen's VERIFY pill in its two states: plain, or spinner next to
+ * CHECKING… and disabled. Shared by the first paint and the winner variant's
+ * in-place update so the two can never drift.
+ */
+function setCodeCtaBusy(cta: HTMLButtonElement, busy: boolean): void {
+  cta.textContent = '';
+  cta.classList.remove('wv2-pill-dim');
+  cta.classList.toggle('wv2-pill-busy', busy);
+  if (busy) {
+    cta.appendChild(el('span', 'wv2-spinner'));
+    cta.appendChild(el('span', undefined, 'CHECKING…'));
+    cta.setAttribute('aria-busy', 'true');
+  } else {
+    cta.textContent = 'VERIFY';
+    cta.removeAttribute('aria-busy');
+  }
+  cta.disabled = busy;
 }
 
 /**
@@ -2735,14 +2816,29 @@ function renderCodeScreen(
   titles.appendChild(sub);
   stack.appendChild(titles);
 
+  // 3.4.0: one busy state for the whole form. While the code is being checked
+  // the pill shows its spinner next to CHECKING…, the field is read-only (not
+  // disabled — screen readers keep it, and it keeps its value) and the resend
+  // and paste buttons are out of reach, so nothing on the screen invites a
+  // second tap. A resend in flight dims the pill and the resend the same way
+  // but leaves the field editable.
+  const checking = c.isVerifyingCode;
+  const resending = c.isResendingCode;
+
   const form = el('div', 'wv2-capture-form');
   const field = el('div', 'wv2-email-field');
   const input = el('input', 'wv2-email-input wv2-code-input');
   input.type = 'text';
   input.inputMode = 'numeric';
   input.autocomplete = 'one-time-code';
+  // pattern + enterkeyhint: iOS offers the code from Mail / Messages above a
+  // digits-only keyboard whose return key reads "done".
+  input.pattern = '[0-9]*';
+  input.setAttribute('enterkeyhint', 'done');
+  input.setAttribute('aria-label', '6-digit code');
   input.placeholder = '••••••';
   input.maxLength = 6;
+  input.readOnly = checking;
   if (cfg.initialCode) input.value = cfg.initialCode.replace(/\D/g, '').slice(0, 6);
   field.appendChild(input);
   form.appendChild(field);
@@ -2753,15 +2849,74 @@ function renderCodeScreen(
     form.appendChild(err);
   }
 
-  const cta = document.createElement('button');
-  cta.className = 'wv2-pill';
-  cta.textContent = c.isVerifyingCode ? 'CHECKING…' : 'VERIFY';
-  cta.disabled = c.isVerifyingCode;
+  // Short-lived note for the paste shortcut ("No code on the clipboard").
+  // Local to this render — it never writes the controller's codeError.
+  const note = el('div', 'wv2-code-note'); // styled with .wv2-code-error, separate class so the slot never masks it
+  note.setAttribute('role', 'status');
+  note.style.display = 'none';
+  form.appendChild(note);
+  let noteTimer: ReturnType<typeof setTimeout> | null = null;
+  const showNote = (text: string): void => {
+    note.textContent = text;
+    note.style.display = '';
+    if (noteTimer) clearTimeout(noteTimer);
+    noteTimer = setTimeout(() => {
+      noteTimer = null;
+      note.textContent = '';
+      note.style.display = 'none';
+    }, CODE_NOTE_MS);
+  };
+
+  // "Paste code" — only where the async clipboard read exists (Chrome,
+  // Safari 13.1+; iOS Safari shows its native Paste callout first, which the
+  // person taps). Firefox has no readText for pages, so no button there.
+  const canReadClipboard =
+    typeof navigator !== 'undefined' &&
+    typeof navigator.clipboard?.readText === 'function';
+  let paste: HTMLButtonElement | null = null;
+  if (canReadClipboard) {
+    paste = el('button', 'wv2-code-paste');
+    paste.type = 'button';
+    paste.textContent = AvafliV2Strings.codePaste;
+    paste.disabled = checking;
+    paste.addEventListener('click', () => {
+      haptic('tap');
+      if (input.readOnly) return;
+      void navigator.clipboard.readText().then(
+        (text) => {
+          const code = extractSixDigitCode(text);
+          if (!code) {
+            showNote(AvafliV2Strings.codePasteEmpty);
+            return;
+          }
+          input.value = code;
+          input.dispatchEvent(new Event('input'));
+        },
+        () => showNote(AvafliV2Strings.codePasteEmpty) // refused / no permission
+      );
+    });
+    form.appendChild(paste);
+  }
+
+  const cta = el('button', 'wv2-pill');
+  cta.type = 'button';
+  setCodeCtaBusy(cta, checking);
+  if (!checking && resending) {
+    cta.disabled = true;
+    cta.classList.add('wv2-pill-dim');
+  }
   const submit = (): void => {
+    // One check at a time: the sixth typed digit, a paste and a VERIFY tap
+    // can all land on the same six digits — only the first goes out.
+    if (c.isVerifyingCode || c.isVerifyingClaimCode || input.readOnly) return;
     const code = input.value.replace(/\D/g, '');
     if (code.length === 6) cfg.onSubmit(code);
   };
-  cta.addEventListener('click', submit);
+  cta.addEventListener('click', () => {
+    if (cta.disabled) return;
+    haptic('tap');
+    submit();
+  });
   input.addEventListener('input', () => {
     input.value = input.value.replace(/\D/g, '').slice(0, 6);
     cfg.onCodeInput?.(input.value);
@@ -2780,8 +2935,8 @@ function renderCodeScreen(
 
   // Two-tone: the question reads as copy, the underlined action reads as a
   // control — without the underline, nothing on a touch screen says "tappable".
-  const resend = document.createElement('button');
-  resend.className = 'wv2-code-resend';
+  const resend = el('button', 'wv2-code-resend');
+  resend.type = 'button';
   const q = document.createElement('span');
   q.textContent = "Didn't get it? ";
   const action = document.createElement('span');
@@ -2789,7 +2944,13 @@ function renderCodeScreen(
   action.textContent = 'Send a new code';
   resend.appendChild(q);
   resend.appendChild(action);
-  resend.addEventListener('click', () => cfg.onResend());
+  resend.disabled = checking || resending;
+  if (resending) resend.setAttribute('aria-busy', 'true');
+  resend.addEventListener('click', () => {
+    if (resend.disabled) return;
+    haptic('tap');
+    cfg.onResend();
+  });
   form.appendChild(resend);
 
   stack.appendChild(form);
@@ -2804,7 +2965,15 @@ function renderCodeScreen(
   stack.appendChild(legal);
   scroll.appendChild(stack);
   root.appendChild(scroll);
-  setTimeout(() => input.focus(), 50);
+  // The whole screen re-renders when the busy flag flips (root.renderState),
+  // so this runs on every paint: focus only when the field can take input —
+  // the busy frame must not pull the keyboard up over a spinner. After a
+  // wrong code the digits are selected so the next ones typed replace them.
+  setTimeout(() => {
+    if (!root.isConnected || input.readOnly) return;
+    input.focus();
+    if (c.codeError && input.value) input.select();
+  }, 50);
   return root;
 }
 
@@ -2883,7 +3052,10 @@ export function renderClaimCode(
   chev.style.cssText = 'width:10px;height:16px';
   back.appendChild(chev);
   back.setAttribute('aria-label', 'Back');
-  back.addEventListener('click', () => c.winnerClaimCodeBack());
+  back.addEventListener('click', () => {
+    haptic('tap');
+    c.winnerClaimCodeBack();
+  });
   header.insertBefore(back, header.firstChild);
 
   // Help line: "Can't get to this email? Contact info@avafli.com" (mailto).
@@ -2918,6 +3090,7 @@ export function renderClaimCode(
   const cta = root.querySelector('.wv2-capture-form .wv2-pill') as HTMLButtonElement;
   const resend = root.querySelector('.wv2-code-resend') as HTMLButtonElement;
   const resendAction = root.querySelector('.wv2-code-resend-action') as HTMLElement;
+  const paste = root.querySelector('.wv2-code-paste') as HTMLButtonElement | null;
 
   // Small inline status for the send ("Sending your code…" / "Code sent" /
   // the failure + Retry), above the field; the check's message below it.
@@ -2952,7 +3125,10 @@ export function renderClaimCode(
       if (c.claimCodeSendRetryable) {
         const retry = el('button', 'wv2-code-retry', AvafliV2Strings.claimCodeRetry);
         retry.type = 'button';
-        retry.addEventListener('click', () => c.retryClaimCodeSend());
+        retry.addEventListener('click', () => {
+          haptic('tap');
+          c.retryClaimCodeSend();
+        });
         status.appendChild(retry);
       }
     }
@@ -2970,9 +3146,13 @@ export function renderClaimCode(
       input.focus();
     }
 
+    // Same busy treatment as the adoption / verify variants (3.4.0): spinner
+    // + CHECKING…, read-only field, paste button out of reach.
     const checking = c.isVerifyingClaimCode;
-    cta.textContent = checking ? 'CHECKING…' : 'VERIFY';
+    setCodeCtaBusy(cta, checking);
     cta.disabled = checking || c.claimCodeVerified;
+    input.readOnly = checking;
+    if (paste) paste.disabled = checking;
     syncResend();
   };
 

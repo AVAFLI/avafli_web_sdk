@@ -20,6 +20,10 @@ export const AvafliV2Strings = {
   codeIncorrect: "That code didn't match. Check the email and try again.",
   /** RESEND failed — shown in the code-error slot; the code screen stays up. */
   codeResendFailed: "Couldn't send a new code. Check your connection and try again.",
+  /** Text button under the code field (3.4.0) — reads the clipboard for a 6-digit code. */
+  codePaste: 'Paste code',
+  /** Shown for a moment under the field when the clipboard held no 6-digit code or the read was refused. */
+  codePasteEmpty: 'No code on the clipboard',
   /**
    * Adoption RE-ENTRY (2.9): the register response reported
    * `adoptionPending: true` — this device typed an email that matched an

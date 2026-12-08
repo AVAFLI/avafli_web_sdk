@@ -22,6 +22,7 @@ import { logger } from '../../services/logger';
 import { analyticsAdapter } from '../../services/analytics';
 import { prewarmImage } from './effects';
 import { ladderEntries } from './v2-theme';
+import { haptic, setHapticsEnabled } from './haptics';
 
 /**
  * V2 experience state machine — ported from iOS WINRExperienceViewModel.
@@ -144,6 +145,11 @@ export interface V2ControllerDeps {
   confirmEmailVerification?: (request: { code: string }) => Promise<unknown>;
   /** Re-sends the soft email-verification code. Returns `{ sent: boolean }`. */
   resendEmailVerification?: () => Promise<unknown>;
+  /**
+   * Haptic feedback on buttons, toggles and the daily-claim reveal (3.4.0,
+   * `options.haptics`). Default on; only Android browsers can act on it.
+   */
+  haptics?: boolean;
   /**
    * Adoption RE-ENTRY (2.9): the register response reported
    * `adoptionPending: true` — an adoption was started (email typed, code
@@ -502,6 +508,7 @@ export class V2ExperienceController {
   constructor(private deps: V2ControllerDeps) {
     this.giveaway = deps.cachedGiveaway ?? null;
     this.sdkConfig = deps.cachedSdkConfig ?? null;
+    setHapticsEnabled(deps.haptics !== false);
   }
 
   // ─── Derived display values ───
@@ -1372,6 +1379,7 @@ export class V2ExperienceController {
       })) as { verificationRequired?: boolean; emailVerified?: boolean } | undefined;
       analyticsAdapter.track('avafli_email_captured');
       logger.info('Email submitted to backend');
+      haptic('success');
 
       // A brand-new, unconfirmed email comes back with emailVerified === false —
       // surface the persistent verify chip on the dashboard the user lands on.
@@ -1409,6 +1417,7 @@ export class V2ExperienceController {
       }
       // Stay on the capture screen with an inline error so the user can
       // retry; the old behavior swallowed this and proceeded as success.
+      haptic('error');
       this.emailSubmitError = AvafliV2Strings.emailSubmitFailed;
       this.onChange?.(this.state);
       return;
@@ -1432,6 +1441,12 @@ export class V2ExperienceController {
 
   /** True while a 6-digit code is being checked. */
   public isVerifyingCode = false;
+  /**
+   * True while "Send a new code" is in flight (3.4.0). The code screen dims
+   * the resend and the VERIFY pill for the duration so a second tap is not
+   * tempting; the field stays editable.
+   */
+  public isResendingCode = false;
   /** Last code-check failure, shown inline on the code screen. */
   public codeError: string | null = null;
 
@@ -1445,6 +1460,7 @@ export class V2ExperienceController {
     try {
       await this.deps.verifyAdoptionCode?.({ code });
       analyticsAdapter.track('avafli_adoption_verified');
+      haptic('success');
       // The adoption is complete — clear the SDK's cached adoptionPending
       // flag so later drawer-opens don't re-stage a finished adoption.
       this.deps.onAdoptionResolved?.();
@@ -1453,6 +1469,7 @@ export class V2ExperienceController {
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       logger.warn('Adoption code check failed:', error);
+      haptic('error');
       // NEVER render raw backend text — map the failure to fixed copy.
       // 3.1.9: an expired code, a burned attempt budget, or a pending record
       // the backend has already dropped are all dead ends for the OLD code —
@@ -1510,7 +1527,18 @@ export class V2ExperienceController {
    * instead of dumping the user back on email capture with no explanation.
    */
   public async resendVerificationCode(): Promise<void> {
-    if (this.state.kind !== 'codeEntry' || this.isVerifyingCode) return;
+    if (this.state.kind !== 'codeEntry' || this.isVerifyingCode || this.isResendingCode) return;
+    this.isResendingCode = true;
+    try {
+      await this.resendVerificationCodeInner();
+    } finally {
+      this.isResendingCode = false;
+      if (this.state.kind === 'codeEntry') this.onChange?.(this.state);
+    }
+  }
+
+  private async resendVerificationCodeInner(): Promise<void> {
+    if (this.state.kind !== 'codeEntry') return;
     const { email, consent } = this.state;
     this.codeError = null;
     this.onChange?.(this.state);
@@ -1590,6 +1618,7 @@ export class V2ExperienceController {
     try {
       await this.deps.confirmEmailVerification?.({ code });
       analyticsAdapter.track('avafli_email_verified');
+      haptic('success');
       this.unverified = false;
       this.isVerifyingCode = false;
       // Reuse the dashboard's transient-notice surface for the confirmation.
@@ -1598,6 +1627,7 @@ export class V2ExperienceController {
     } catch (error) {
       // NEVER render raw backend text — map to the fixed adoption copy.
       const message = error instanceof Error ? error.message : String(error);
+      haptic('error');
       if (/expired/i.test(message)) {
         this.codeError = AvafliV2Strings.codeExpired;
       } else if (/attempts/i.test(message)) {
@@ -1617,14 +1647,17 @@ export class V2ExperienceController {
    * adoption resend fix).
    */
   public async resendEmailVerificationCode(): Promise<void> {
-    if (this.state.kind !== 'emailVerify' || this.isVerifyingCode) return;
+    if (this.state.kind !== 'emailVerify' || this.isVerifyingCode || this.isResendingCode) return;
     this.codeError = null;
+    this.isResendingCode = true;
     this.onChange?.(this.state);
     try {
       await this.deps.resendEmailVerification?.();
     } catch (error) {
       logger.warn('Resend email verification code failed:', error);
       this.codeError = AvafliV2Strings.codeResendFailed;
+    } finally {
+      this.isResendingCode = false;
       if (this.state.kind === 'emailVerify') this.onChange?.(this.state);
     }
   }
@@ -1848,11 +1881,13 @@ export class V2ExperienceController {
       this.isVerifyingClaimCode = false;
       if (!this.isOnClaimCode) return;
       analyticsAdapter.track('avafli_claim_email_verified', { giveaway_id: giveawayId });
+      haptic('success');
       this.finishClaimVerification();
     } catch (error) {
       this.isVerifyingClaimCode = false;
       if (!this.isOnClaimCode) return;
       logger.warn('Claim code check failed:', error);
+      haptic('error');
       await this.handleClaimCodeFailure(error, 'confirm');
     }
   }
@@ -2069,6 +2104,7 @@ export class V2ExperienceController {
       this.isSubmittingClaim = false;
       this.submittedClaimForm = form;
       this.claimFormDraft = null;
+      haptic('success');
       this.deps.onPrizeClaimSubmitted?.();
       // 2.9: the claim is recorded — the SHARE step comes next (never
       // blocking; closing it changes nothing about the claim), then the

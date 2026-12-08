@@ -228,7 +228,7 @@ img { display: block; }
 .wv2-email-locked { pointer-events: none; }
 .wv2-code-input { text-align: center; letter-spacing: 0.5em; font-size: 22px; font-weight: 700; }
 .wv2-code-sub { font-size: 14px; line-height: 1.55; color: rgba(255,255,255,0.75); padding: 0 8px; max-width: 42ch; margin: 0 auto; }
-.wv2-code-error { color: #ff6b63; font-size: 13px; text-align: center; }
+.wv2-code-error, .wv2-code-note { color: #ff6b63; font-size: 13px; text-align: center; }
 .wv2-code-resend { background: none; border: none; cursor: pointer; margin-top: 6px; font-size: 14px; color: rgba(255,255,255,0.65); font-family: inherit; }
 .wv2-code-resend-action { color: #7fb0ff; text-decoration: underline; text-underline-offset: 3px; font-weight: 700; }
 .wv2-code-resend:hover .wv2-code-resend-action { color: #a9c9ff; }
@@ -237,6 +237,16 @@ img { display: block; }
 .wv2-code-resend:disabled { cursor: default; }
 .wv2-code-resend:disabled .wv2-code-resend-action,
 .wv2-code-resend:disabled:hover .wv2-code-resend-action { color: rgba(255,255,255,0.45); text-decoration: none; }
+/* 3.4.0: the busy code screen. The VERIFY pill keeps its label next to the
+   spinner; the field is read-only (not disabled, so screen readers keep it)
+   and dims with the resend. The "Paste code" text button sits under the
+   resend and reads as a control the same way (underlined, blue). */
+.wv2-pill-busy { gap: 10px; opacity: 0.7; }
+.wv2-pill-busy .wv2-spinner { flex: none; }
+.wv2-code-input[readonly] { opacity: 0.6; }
+.wv2-code-paste { background: none; border: none; cursor: pointer; margin-top: 2px; padding: 4px 8px; font-size: 14px; font-family: inherit; font-weight: 700; color: #7fb0ff; text-decoration: underline; text-underline-offset: 3px; }
+.wv2-code-paste:hover { color: #a9c9ff; }
+.wv2-code-paste:disabled { cursor: default; color: rgba(255,255,255,0.45); text-decoration: none; }
 .wv2-code-status { font-size: 13px; line-height: 1.45; text-align: center; color: rgba(255,255,255,0.75); }
 .wv2-code-status.wv2-code-status-error { color: #ff6b63; }
 .wv2-code-retry { background: none; border: none; padding: 0; cursor: pointer; font: inherit; font-weight: 700; color: #7fb0ff; text-decoration: underline; text-underline-offset: 3px; }
