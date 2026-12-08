@@ -11,6 +11,7 @@ import {
 import { AVAFLI_CONSTANTS, Giveaway, GetActiveGiveawayResponse, PrizeClaimBlock } from '../src/types';
 import { AvafliAPI } from '../src/network/api';
 import { LocalStorageProvider } from '../src/storage/local-storage';
+import pkg from '../package.json';
 
 /**
  * 3.3.0 — shared giveaway sponsor disclosure.
@@ -101,8 +102,8 @@ describe('Giveaway type: scope + sponsorDisclosure parse through untouched', () 
     expect(parsed.sponsorDisclosure).toBe(DISCLOSURE);
   });
 
-  it('SDK_VERSION is 3.3.7', () => {
-    expect(AVAFLI_CONSTANTS.SDK_VERSION).toBe('3.3.7');
+  it('SDK_VERSION equals the package version', () => {
+    expect(AVAFLI_CONSTANTS.SDK_VERSION).toBe(pkg.version);
   });
 });
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.3.9
+
+### Changed
+
+- **How it works screen.** It now sits on the same gunmetal as the dashboard drawer (it was on the darker panel colour, which read as a different surface when the two screens swapped), and the drawer is sized to its content the way the dashboard has been since 3.3.4: header, "HOW IT WORKS" strip, the three steps, tagline and button, with a short phone hitting the cap and scrolling. In visit mode the copy follows the streak mode throughout: step 1 ends "Every visit after that earns you more", step 3 is "KEEP COMING BACK" and the button reads "GOT IT - START EARNING" (steps 2 and 3 and the tagline already varied). Daily mode is unchanged. No API change.
+
 ## 3.3.8
 
 ### Added

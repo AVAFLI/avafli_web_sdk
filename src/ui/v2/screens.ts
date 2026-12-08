@@ -1428,7 +1428,9 @@ export function renderHowItWorks(c: V2ExperienceController, logoUrl?: string | n
     item(
       '1',
       'ENTER ONCE',
-      `Submit your email to receive ${day1Entries} entries instantly and start your streak.`
+      visitMode
+        ? `Submit your email to receive ${day1Entries} entries instantly. Every visit after that earns you more.`
+        : `Submit your email to receive ${day1Entries} entries instantly and start your streak.`
     )
   );
   items.appendChild(
@@ -1443,7 +1445,7 @@ export function renderHowItWorks(c: V2ExperienceController, logoUrl?: string | n
   items.appendChild(
     item(
       '3',
-      'KEEP YOUR STREAK GROWING',
+      visitMode ? 'KEEP COMING BACK' : 'KEEP YOUR STREAK GROWING',
       visitMode
         ? 'Earn more entries with every visit. The more you come back, the bigger your rewards!'
         : 'Earn more entries with every consecutive visit. The longer your streak, the bigger your daily rewards!'
@@ -1462,7 +1464,7 @@ export function renderHowItWorks(c: V2ExperienceController, logoUrl?: string | n
   );
 
   const cta = el('div', 'wv2-hiw-cta');
-  cta.appendChild(renderPill('GOT IT - START MY STREAK', () => c.hideHowItWorks()));
+  cta.appendChild(renderPill(visitMode ? 'GOT IT - START EARNING' : 'GOT IT - START MY STREAK', () => c.hideHowItWorks()));
   scroll.appendChild(cta);
 
   // 2.9.5 (Ryan's review): the muted "Privacy choices" fine-print link that

@@ -549,15 +549,20 @@ button.wv2-dash-notice { cursor: pointer; }
    designed around. :has() — Safari 15.4+/Chrome 105+; older browsers fall
    back to the fixed height above. */
 @media (max-width: 767px) {
-  .wv2-sheet:has(.wv2-dash-footer) {
+  .wv2-sheet:has(.wv2-dash-footer), .wv2-sheet:has(.wv2-hiw) {
     height: auto;
     max-height: calc(100vh - 24px);
     max-height: calc(100dvh - 24px);
     display: flex; flex-direction: column;
   }
-  .wv2-sheet:has(.wv2-dash-footer) > .wv2-screen { height: auto; flex: 1 1 auto; min-height: 0; }
+  .wv2-sheet:has(.wv2-dash-footer) > .wv2-screen,
+  .wv2-sheet:has(.wv2-hiw) > .wv2-screen { height: auto; flex: 1 1 auto; min-height: 0; }
   /* The dashboard has no text field, so a stale keyboard inset must never pad it. */
   .wv2-sheet:has(.wv2-dash-footer) .wv2-scroll { padding-bottom: var(--wv2-kb, 0px); }
+  /* 3.3.9: how-it-works is content-sized the same way (header + strip + three
+     items + tagline + CTA), so it is the dashboard's height, not always
+     full-tall; a short phone hits the cap and the body scrolls. */
+  .wv2-sheet:has(.wv2-hiw) .wv2-scroll { padding-bottom: env(safe-area-inset-bottom, 0px); }
 }
 
 /* 3.3.4 — compact dashboard on short phone viewports (iPhone with Safari's
@@ -692,7 +697,9 @@ button.wv2-dash-notice { cursor: pointer; }
 
 /* ═══ How it works ═══ */
 
-.wv2-hiw { background: ${c.panel}; }
+/* 3.3.9: sits on the same gunmetal as the dashboard drawer (was the near-black
+   panel colour, which read as a different surface when the two screens swapped). */
+.wv2-hiw { background: ${c.gunmetal}; }
 .wv2-hiw-stack { display: flex; flex-direction: column; gap: 12px; padding-top: 18px; }
 .wv2-hiw-strip {
   height: 39px; background: rgba(255,255,255,0.5);
