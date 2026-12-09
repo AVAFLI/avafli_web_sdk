@@ -53,7 +53,7 @@ export const CLAIM_COUNTRY = 'United States';
  * the same source the winner share line uses).
  */
 export function likenessConsentText(name?: string | null): string {
-  const who = name?.trim() || "this app's publisher";
+  const who = name?.trim() || "the team behind this app";
   return (
     `I authorize ${who} and its promotional partners to use my name, city, ` +
     'profile photo, and likeness for winner announcements and promotional ' +
