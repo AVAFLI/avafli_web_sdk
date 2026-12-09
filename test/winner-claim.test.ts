@@ -445,7 +445,7 @@ describe('likeness consent copy (2.9.4)', () => {
   it('falls back to the generic wording when no name is available', () => {
     for (const name of [null, undefined, '', '   ']) {
       expect(likenessConsentText(name)).toBe(
-        "I authorize this app's publisher and its promotional partners to use " +
+        "I authorize the team behind this app and its promotional partners to use " +
           'my name, city, profile photo, and likeness for winner announcements ' +
           'and promotional purposes. (Optional)'
       );
