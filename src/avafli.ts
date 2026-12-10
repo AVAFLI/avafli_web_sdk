@@ -919,7 +919,11 @@ export class Avafli {
       });
 
       experience = await Avafli.instance!.createExperience(options);
-      await experience.present();
+      // present() mounts the drawer synchronously and resolves only when it
+      // closes, so the view is reported right after the mount is kicked off.
+      const shown = experience.present();
+      Avafli.instance!.reportDrawerShown();
+      await shown;
 
     } catch (error) {
       // The mount failed before anything reached the screen — release the
@@ -1155,6 +1159,38 @@ export class Avafli {
     this.storage.setItem(this.lastClaimAutoPresentKey, String(Date.now()));
   }
 
+  private get lastDrawerSeenKey(): string {
+    return `${AVAFLI_CONSTANTS.STORAGE_KEYS.LAST_DRAWER_SEEN}_${this.config.bundleId}`;
+  }
+
+  /**
+   * Whether today's drawer view still has to be reported (nothing stored, or
+   * the stored mark is another day). Pure, for tests.
+   */
+  public static drawerViewReportDue(lastReportedDay: string | null | undefined, today: string): boolean {
+    return lastReportedDay !== today;
+  }
+
+  /**
+   * 3.4.5: the drawer is on screen — tell the server once per local day so the
+   * dashboards can separate "opened the page with the SDK" from "actually saw
+   * the drawer". Fire and forget: nothing the visitor sees waits on it, and a
+   * failure leaves the mark unset so the next open tries again. Skipped before
+   * registration (no session for the server to file it under).
+   */
+  private reportDrawerShown(): void {
+    try {
+      const today = Avafli.dayString(new Date());
+      if (!Avafli.drawerViewReportDue(this.storage.getItem(this.lastDrawerSeenKey), today)) return;
+      if (!this.secureStorage.getItem(AVAFLI_CONSTANTS.STORAGE_KEYS.TOKEN)) return;
+      void this.api.recordDrawerView()
+        .then(() => { this.storage.setItem(this.lastDrawerSeenKey, today); })
+        .catch((error) => { logger.debug('Drawer view not reported:', error); });
+    } catch (error) {
+      logger.debug('Drawer view not reported:', error);
+    }
+  }
+
   private get unregisteredImpressionsKey(): string {
     return `${AVAFLI_CONSTANTS.STORAGE_KEYS.UNREGISTERED_IMPRESSIONS}_${this.config.bundleId}`;
   }
@@ -1248,6 +1284,7 @@ export class Avafli {
     this.storage.removeItem(AVAFLI_CONSTANTS.STORAGE_KEYS.LAST_CLAIM_DATE);
     this.storage.removeItem(this.lastAutoPresentKey);
     this.storage.removeItem(this.lastClaimAutoPresentKey);
+    this.storage.removeItem(this.lastDrawerSeenKey);
     this.storage.removeItem(this.unregisteredImpressionsKey);
     this.storage.removeItem(adoptionCodeSentAtStorageKey(bundleId));
     // A claim retry queued by the old session belongs to the erased account.

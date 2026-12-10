@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.4.5 (2026-12-10)
+
+### Added
+
+- **Drawer views are reported.** The first time the giveaway drawer is on screen each day, the SDK tells the backend (`recordDrawerView`, fire-and-forget, nothing the visitor sees waits on it). This lets the Avafli and publisher dashboards separate visitors who loaded the page with the SDK, visitors who actually saw the drawer, and visitors who entered — so a drawer that never gets to open (a blocked auto-open, a `present()` nobody triggers) no longer looks like visitors who saw it and declined. Sent at most once per local day per browser; the server also counts one view per player per day in the publisher's time zone. No new data about the visitor beyond the timestamp.
+
 ## 3.4.4 (2026-12-08)
 
 ### Fixed

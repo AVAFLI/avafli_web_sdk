@@ -136,6 +136,15 @@ export class AvafliAPI {
   }
 
   /**
+   * The giveaway drawer is on the visitor's screen (3.4.5). The server counts
+   * one view per player per publisher day; the SDK sends it at most once per
+   * local day.
+   */
+  public async recordDrawerView(): Promise<{ recorded?: boolean; day?: string }> {
+    return this.client.post<{ recorded?: boolean; day?: string }>('/recordDrawerView', {});
+  }
+
+  /**
    * Register push notification token
    */
   public async registerPushToken(data: { token: string; platform: 'web' }): Promise<{ success: boolean }> {

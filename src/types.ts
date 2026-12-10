@@ -922,7 +922,7 @@ export interface PresentationOptions {
 // ─── Constants ───
 
 export const AVAFLI_CONSTANTS = {
-  SDK_VERSION: '3.4.4',
+  SDK_VERSION: '3.4.5',
   PLATFORM_OS: 'Web',
   /**
    * Canonical Avafli privacy policy. 2.9.3: every "Privacy Policy" link used to
@@ -956,6 +956,10 @@ export const AVAFLI_CONSTANTS = {
     // (ms since epoch) — the 30-minute foreground throttle. Its own key: the
     // once-per-day mark above is never used for that.
     LAST_CLAIM_AUTO_PRESENT: 'winr_last_claim_auto_present',
+    // 3.4.5: local day ("YYYY-MM-DD") the drawer view was last reported to the
+    // server (suffixed with the bundleId at the call site). Saves a network
+    // call on later opens that day; the server dedupes by publisher day too.
+    LAST_DRAWER_SEEN: 'winr_last_drawer_seen',
     GUEST_ID: 'winr_guest_id',
     UNREGISTERED_IMPRESSIONS: 'winr_unregistered_impressions',
     // Adoption re-entry: when the last 6-digit code was mailed for a parked
