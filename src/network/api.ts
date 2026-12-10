@@ -1,3 +1,4 @@
+import { AVAFLI_CONSTANTS } from '../types';
 import {
   RegisterDeviceRequest,
   RegisterDeviceResponse,
@@ -64,14 +65,24 @@ export class AvafliAPI {
    * Get active giveaway configuration
    */
   public async getActiveGiveaway(): Promise<GetActiveGiveawayResponse> {
-    return this.client.get<GetActiveGiveawayResponse>('/getActiveGiveaway');
+    // 3.4.6: the open call names its build so the backend's per-week "players
+    // who opened the SDK" tally can be split by platform + version.
+    return this.client.post<GetActiveGiveawayResponse>('/getActiveGiveaway', {
+      platformOS: AVAFLI_CONSTANTS.PLATFORM_OS,
+      sdkVersion: AVAFLI_CONSTANTS.SDK_VERSION,
+    });
   }
 
   /**
    * Claim daily entries
    */
   public async claimDailyEntries(): Promise<ClaimDailyEntriesResponse> {
-    return this.client.post<ClaimDailyEntriesResponse>('/claimDailyEntries', {});
+    // 3.4.6: the claim record carries the build, like the app SDKs' claims do.
+    return this.client.post<ClaimDailyEntriesResponse>('/claimDailyEntries', {
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      platformOS: AVAFLI_CONSTANTS.PLATFORM_OS,
+      sdkVersion: AVAFLI_CONSTANTS.SDK_VERSION,
+    });
   }
 
   /**

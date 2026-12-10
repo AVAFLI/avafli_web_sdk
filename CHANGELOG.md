@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.4.6 (2026-12-10)
+
+### Changed
+
+- **Every open and claim names its build.** `getActiveGiveaway` and `claimDailyEntries` now send `platformOS: Web`, `sdkVersion` and the visitor's time zone, as the app SDKs' calls do. The Avafli dashboard's "SDK version adoption" chart counts players who opened the SDK each week, by platform and version; web visitors on older builds are counted from their check-ins only. Nothing the visitor sees changes; no new data about the visitor.
+
 ## 3.4.5 (2026-12-10)
 
 ### Added
